@@ -878,7 +878,8 @@
             showOwnerBanner('Format file backup JSON POS tidak valid.', true);
             return;
           }
-          localStorage.setItem(POS_SHARED_STORAGE_KEY, JSON.stringify(parsed));
+          const bId = (parsed.posSettings && parsed.posSettings.outletId) || 'CBG-01';
+          localStorage.setItem(`freshly_laundry_pos_state_${bId}`, JSON.stringify(parsed));
           syncFromPosStorage(false);
           ownerState.syncSource = `Import File (${file.name})`;
           renderAllOwnerViews();
