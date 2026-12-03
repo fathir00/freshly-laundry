@@ -879,6 +879,7 @@
     });
 
     const ACTIVE_BRANCH_PREF_KEY = 'freshly_laundry_active_branch_id';
+    const LEGACY_POS_STORAGE_KEY = 'freshly_laundry_pos_state_v24';
     const GSHEET_URL_KEY = 'freshly_laundry_gsheet_webapp_url';
     // Tempel URL Web App Google Apps Script (/exec) Anda di bawah ini agar otomatis terhubung di semua perangkat:
     const DEFAULT_GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/TEMPEL_URL_WEB_APP_ANDA_DI_SINI/exec';
@@ -1062,6 +1063,8 @@
 
     function loadAppState() {
       try {
+        // Hapus data contoh lama dari versi sebelumnya agar tidak muncul kembali
+        localStorage.removeItem(LEGACY_POS_STORAGE_KEY);
         const branchId = getActiveBranchId();
         const raw = localStorage.getItem(getBranchStorageKey(branchId));
         if (!raw) return;
@@ -1096,6 +1099,7 @@
       const branchId = getActiveBranchId();
       try {
         localStorage.removeItem(getBranchStorageKey(branchId));
+        localStorage.removeItem(LEGACY_POS_STORAGE_KEY);
       } catch (_) {}
       appState.quotaKg = 0;
       appState.stampCount = 0;
