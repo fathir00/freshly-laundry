@@ -880,9 +880,62 @@
 
     const ACTIVE_BRANCH_PREF_KEY = 'freshly_laundry_active_branch_id';
     const LEGACY_POS_STORAGE_KEY = 'freshly_laundry_pos_state_v24';
+    const STORAGE_SCHEMA_CLEANUP_KEY = 'freshly_laundry_cleaned_legacy_v26';
     const GSHEET_URL_KEY = 'freshly_laundry_gsheet_webapp_url';
     // Tempel URL Web App Google Apps Script (/exec) Anda di bawah ini agar otomatis terhubung di semua perangkat:
     const DEFAULT_GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/TEMPEL_URL_WEB_APP_ANDA_DI_SINI/exec';
+
+    /**
+     * Mendeteksi apakah sebuah objek data merupakan data dummy/contoh lama
+     * yang dulu pernah tersimpan di browser sebelum versi kosong/bersih.
+     */
+    function isLegacySeededState(parsed) {
+      if (!parsed || typeof parsed !== 'object') return false;
+      const custs = parsed.customers && typeof parsed.customers === 'object' ? Object.values(parsed.customers) : [];
+      const orders = Array.isArray(parsed.orders) ? parsed.orders : [];
+      const legacyPhones = ['081288402219', '081399015530', '085677123409'];
+      const legacyNames = ['nadia kusuma', 'hendra wijaya', 'rina maulida'];
+      const legacyCodes = ['FL-20261203-105', 'FL-20261203-104', 'FL-20261203-103'];
+
+      const hasLegacyCust = custs.some((c) => {
+        const ph = normalizePhoneKey(c && c.phone);
+        const nm = String((c && c.name) || '').toLowerCase();
+        return legacyPhones.includes(ph) || legacyNames.some((ln) => nm.includes(ln));
+      });
+      const hasLegacyOrder = orders.some((o) => {
+        const cd = String((o && o.code) || '');
+        const nm = String((o && o.customer) || '').toLowerCase();
+        return legacyCodes.includes(cd) || legacyNames.some((ln) => nm.includes(ln));
+      });
+      return hasLegacyCust || hasLegacyOrder;
+    }
+
+    /**
+     * Membersihkan seluruh cache lama di semua cabang (CBG-01 s.d. CBG-20)
+     * satu kali per pembaruan skema agar tidak ada data member/nota lama tersisa.
+     */
+    function runAutomaticLegacyCleanup() {
+      try {
+        localStorage.removeItem(LEGACY_POS_STORAGE_KEY);
+        if (localStorage.getItem(STORAGE_SCHEMA_CLEANUP_KEY) === 'done') {
+          return;
+        }
+        BRANCH_REGISTRY.forEach((b) => {
+          const key = getBranchStorageKey(b.id);
+          const raw = localStorage.getItem(key);
+          if (!raw) return;
+          try {
+            const parsed = JSON.parse(raw);
+            if (isLegacySeededState(parsed)) {
+              localStorage.removeItem(key);
+            }
+          } catch (_) {
+            localStorage.removeItem(key);
+          }
+        });
+        localStorage.setItem(STORAGE_SCHEMA_CLEANUP_KEY, 'done');
+      } catch (_) {}
+    }
 
     function getActiveBranchId() {
       return localStorage.getItem(ACTIVE_BRANCH_PREF_KEY) || 'CBG-01';
@@ -1063,13 +1116,17 @@
 
     function loadAppState() {
       try {
-        // Hapus data contoh lama dari versi sebelumnya agar tidak muncul kembali
-        localStorage.removeItem(LEGACY_POS_STORAGE_KEY);
+        // Bersihkan data contoh lama dari versi sebelumnya di seluruh cabang
+        runAutomaticLegacyCleanup();
         const branchId = getActiveBranchId();
         const raw = localStorage.getItem(getBranchStorageKey(branchId));
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return;
+        if (isLegacySeededState(parsed)) {
+          localStorage.removeItem(getBranchStorageKey(branchId));
+          return;
+        }
         if (typeof parsed.quotaKg === 'number') appState.quotaKg = parsed.quotaKg;
         if (typeof parsed.stampCount === 'number') appState.stampCount = parsed.stampCount;
         if (typeof parsed.stampAccumKg === 'number') appState.stampAccumKg = parsed.stampAccumKg;
@@ -1100,6 +1157,7 @@
       try {
         localStorage.removeItem(getBranchStorageKey(branchId));
         localStorage.removeItem(LEGACY_POS_STORAGE_KEY);
+        localStorage.removeItem(STORAGE_SCHEMA_CLEANUP_KEY);
       } catch (_) {}
       appState.quotaKg = 0;
       appState.stampCount = 0;
@@ -2786,6 +2844,7 @@
     }
 
     // Initialize Application
+    runAutomaticLegacyCleanup();
     initBranchSelectors();
     loadAppState();
     updateHeaderBranchBranding();
