@@ -586,6 +586,7 @@
   <script>
     const POS_SHARED_STORAGE_KEY = 'freshly_laundry_pos_state_v24';
     const OWNER_CONFIG_KEY = 'freshly_laundry_owner_cfg_v2';
+    const OWNER_CLEANUP_KEY = 'freshly_laundry_owner_cleaned_v26';
     const GSHEET_URL_KEY = 'freshly_laundry_gsheet_webapp_url';
     // Tempel URL Web App Google Apps Script (/exec) Anda di bawah ini agar otomatis terhubung di semua perangkat:
     const DEFAULT_GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/TEMPEL_URL_WEB_APP_ANDA_DI_SINI/exec';
@@ -686,6 +687,69 @@
       return Number(kg || 0).toFixed(1).replace('.', ',') + ' kg';
     }
 
+    /**
+     * Mendeteksi data bawaan/contoh lama agar otomatis dibersihkan di Owner Dashboard
+     */
+    function isLegacyOwnerSeedItem(item) {
+      if (!item || typeof item !== 'object') return false;
+      const legacyPhones = ['081288402219', '081399015530', '085677123409'];
+      const legacyNames = ['nadia kusuma', 'hendra wijaya', 'rina maulida'];
+      const legacyCodes = ['FL-20261203-105', 'FL-20261203-104', 'FL-20261203-103'];
+      const legacyPetty = ['gas lpg', 'plastik & stiker', 'parfum refill'];
+
+      const ph = String(item.phone || '').replace(/\D/g, '');
+      const nm = String(item.customer || item.name || '').toLowerCase();
+      const cd = String(item.code || '');
+      const desc = String(item.desc || '').toLowerCase();
+
+      return (
+        legacyPhones.includes(ph) ||
+        legacyNames.some((n) => nm.includes(n)) ||
+        legacyCodes.includes(cd) ||
+        legacyPetty.some((p) => desc.includes(p))
+      );
+    }
+
+    function isLegacyBranchSnapshot(snap) {
+      if (!snap || typeof snap !== 'object') return false;
+      const orders = Array.isArray(snap.orders) ? snap.orders : [];
+      const custs = snap.customers && typeof snap.customers === 'object' ? Object.values(snap.customers) : [];
+      const totalKg = orders.reduce((s, o) => s + (Number(o && o.weightKg) || 0), 0);
+      const totalOmzet = orders.reduce((s, o) => s + (Number(o && o.total) || 0), 0);
+      const isLegacyBatchSignature =
+        orders.length === 5 &&
+        Math.abs(totalKg - 32.5) < 0.05 &&
+        Math.abs(totalOmzet - 351250) < 1;
+
+      return (
+        isLegacyBatchSignature ||
+        orders.some(isLegacyOwnerSeedItem) ||
+        custs.some(isLegacyOwnerSeedItem)
+      );
+    }
+
+    /**
+     * Membersihkan seluruh cache lama di browser & seluruh cabang (CBG-01 s.d. CBG-20)
+     */
+    function runOwnerLegacyCleanup() {
+      try {
+        localStorage.removeItem(POS_SHARED_STORAGE_KEY);
+        BRANCH_LIST.forEach((b) => {
+          const key = `freshly_laundry_pos_state_${b.id}`;
+          const raw = localStorage.getItem(key);
+          if (!raw) return;
+          try {
+            if (isLegacyBranchSnapshot(JSON.parse(raw))) {
+              localStorage.removeItem(key);
+            }
+          } catch (_) {
+            localStorage.removeItem(key);
+          }
+        });
+        localStorage.setItem(OWNER_CLEANUP_KEY, 'done');
+      } catch (_) {}
+    }
+
     function showOwnerBanner(msg, isError = false) {
       const box = document.getElementById('ownerBanner');
       const txt = document.getElementById('ownerBannerText');
@@ -706,6 +770,7 @@
 
     function loadOwnerConfig() {
       try {
+        runOwnerLegacyCleanup();
         const raw = localStorage.getItem(OWNER_CONFIG_KEY);
         if (!raw) return;
         const cfg = JSON.parse(raw);
@@ -717,7 +782,9 @@
           if (typeof cfg.avgRevenuePerKg === 'number') ownerState.avgRevenuePerKg = cfg.avgRevenuePerKg;
           if (typeof cfg.avgVarPerKg === 'number') ownerState.avgVarPerKg = cfg.avgVarPerKg;
           if (cfg.fixedCosts) ownerState.fixedCosts = { ...ownerState.fixedCosts, ...cfg.fixedCosts };
-          if (Array.isArray(cfg.pettyCash)) ownerState.pettyCash = cfg.pettyCash;
+          if (Array.isArray(cfg.pettyCash)) {
+            ownerState.pettyCash = cfg.pettyCash.filter((p) => !isLegacyOwnerSeedItem(p));
+          }
         }
       } catch (_) {}
     }
@@ -787,6 +854,7 @@
     }
 
     async function syncFromPosStorage(manual = false) {
+      runOwnerLegacyCleanup();
       const gsUrl = getOwnerGoogleSheetUrl();
       if (gsUrl) {
         try {
@@ -798,16 +866,24 @@
               const fallbackId = (cloud.posState.posSettings && cloud.posState.posSettings.outletId) || 'CBG-01';
               branchesMap[fallbackId] = cloud.posState;
             }
-            ownerState.branchesData = branchesMap;
-            ownerState.pettyCash = Array.isArray(cloud.ownerPettyCash) ? cloud.ownerPettyCash : [];
+            const cleanBranches = {};
+            Object.keys(branchesMap).forEach((bId) => {
+              const snap = branchesMap[bId];
+              if (snap && !isLegacyBranchSnapshot(snap)) {
+                cleanBranches[bId] = snap;
+              }
+            });
+            ownerState.branchesData = cleanBranches;
+            const rawPetty = Array.isArray(cloud.ownerPettyCash) ? cloud.ownerPettyCash : ownerState.pettyCash;
+            ownerState.pettyCash = rawPetty.filter((p) => !isLegacyOwnerSeedItem(p));
             rebuildOwnerScopedData();
             initOwnerBranchDropdown();
             const now = new Date();
             ownerState.lastSyncAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
-            ownerState.syncSource = `Google Sheets Cloud (${Object.keys(branchesMap).length} Cabang)`;
+            ownerState.syncSource = `Google Sheets Cloud (${Object.keys(cleanBranches).length} Cabang)`;
             document.getElementById('syncStatusText').textContent = `Sinkron ${ownerState.lastSyncAt}`;
             renderAllOwnerViews();
-            if (manual) showOwnerBanner(`Tersinkron ${Object.keys(branchesMap).length} cabang (${ownerState.orders.length} nota).`);
+            if (manual) showOwnerBanner(`Tersinkron ${Object.keys(cleanBranches).length} cabang (${ownerState.orders.length} nota).`);
             return;
           }
         } catch (_) {
@@ -819,8 +895,10 @@
         const localBranches = {};
         BRANCH_LIST.forEach((b) => {
           const raw = localStorage.getItem(`freshly_laundry_pos_state_${b.id}`);
-          if (raw) {
-            localBranches[b.id] = JSON.parse(raw);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && !isLegacyBranchSnapshot(parsed)) {
+            localBranches[b.id] = parsed;
           }
         });
         ownerState.branchesData = localBranches;
@@ -833,7 +911,7 @@
           document.getElementById('syncStatusText').textContent = `Sinkron ${ownerState.lastSyncAt}`;
           if (manual) showOwnerBanner(`Berhasil memuat ${Object.keys(localBranches).length} cabang dari lokal.`);
         } else if (manual) {
-          showOwnerBanner('Menunggu URL Web App Google Sheets untuk menarik data cabang.');
+          showOwnerBanner('Data lama dibersihkan. Menunggu transaksi baru atau sinkronisasi Google Sheets.');
         }
         renderAllOwnerViews();
       } catch (_) {}
