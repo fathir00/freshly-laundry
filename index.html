@@ -668,24 +668,33 @@
 
           <!-- Pengaturan Operasional, Backup & Export Kasir -->
           <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
-            <h3 class="text-sm font-extrabold text-navy-900">Keamanan Data Kasir, Backup &amp; Rekap Shift</h3>
-            <p class="text-[11px] text-slate-500">Unduh rekap transaksi shift kasir ke Excel/CSV atau cadangkan seluruh database lokal POS agar aman dari pembersihan browser.</p>
-            <div class="grid grid-cols-2 gap-2">
+            <h3 class="text-sm font-extrabold text-navy-900">Koneksi Cloud Google Sheets &amp; Backup</h3>
+            <p class="text-[11px] text-slate-500">Tempel URL Web App Google Apps Script (<code class="font-mono text-navy-900">/exec</code>) agar setiap transaksi kasir otomatis tersimpan ke Google Sheets.</p>
+            <div class="flex gap-1.5">
+              <input id="setGoogleSheetUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:bg-white focus:border-brandBlue-500" />
+              <button type="button" onclick="saveGoogleSheetEndpoint(true)"
+                class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold cursor-pointer">
+                Hubungkan
+              </button>
+            </div>
+            <div id="posCloudSyncStatus" class="text-[11px] font-semibold text-slate-500">Status Cloud: Mode Penyimpanan Lokal Browser</div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="pullFromGoogleSheets(true)"
+                class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-brandBlue-700 border border-blue-200 text-xs font-bold transition cursor-pointer">
+                ↻ Tarik dari Sheets
+              </button>
+              <button type="button" onclick="pushToGoogleSheets(true)"
+                class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                ↑ Kirim ke Sheets
+              </button>
               <button type="button" onclick="exportTransactionsCsv()"
-                class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
-                Export Rekap Shift (CSV)
+                class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
+                Export CSV
               </button>
               <button type="button" onclick="downloadJsonBackup()"
-                class="py-2.5 px-3 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-xs font-bold transition cursor-pointer">
-                Backup Database (JSON)
-              </button>
-              <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold text-center transition cursor-pointer">
-                Restore Backup (JSON)
-                <input type="file" accept=".json" onchange="restoreJsonBackup(event)" class="hidden" />
-              </label>
-              <button type="button" onclick="resetDemoDatabase()"
-                class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer">
-                Reset Data Awal
+                class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
+                Backup JSON
               </button>
             </div>
           </div>
@@ -969,26 +978,109 @@
     };
 
     const STORAGE_KEY_V24 = 'freshly_laundry_pos_state_v24';
+    const GSHEET_URL_KEY = 'freshly_laundry_gsheet_webapp_url';
+    // Tempel URL Web App Google Apps Script (/exec) Anda di bawah ini agar otomatis terhubung di semua perangkat:
+    const DEFAULT_GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/TEMPEL_URL_WEB_APP_ANDA_DI_SINI/exec';
 
     function normalizePhoneKey(raw) {
       return String(raw || '').replace(/\D/g, '');
     }
 
+    function getGoogleSheetUrl() {
+      const saved = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+      if (saved) return saved;
+      if (DEFAULT_GSHEET_WEBAPP_URL && !DEFAULT_GSHEET_WEBAPP_URL.includes('TEMPEL_URL_WEB_APP_ANDA_DI_SINI')) {
+        return DEFAULT_GSHEET_WEBAPP_URL.trim();
+      }
+      return '';
+    }
+
+    function saveGoogleSheetEndpoint(syncNow = false) {
+      const inp = document.getElementById('setGoogleSheetUrl');
+      if (!inp) return;
+      const url = inp.value.trim();
+      localStorage.setItem(GSHEET_URL_KEY, url);
+      const statusEl = document.getElementById('posCloudSyncStatus');
+      if (url) {
+        if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700">Status Cloud: Terhubung ke Google Sheets</span>`;
+        if (syncNow) pushToGoogleSheets(true);
+      } else {
+        if (statusEl) statusEl.textContent = 'Status Cloud: Mode Penyimpanan Lokal Browser';
+        showBanner('URL Google Sheets dikosongkan.');
+      }
+    }
+
+    function buildPosSnapshot() {
+      return {
+        quotaKg: appState.quotaKg,
+        stampCount: appState.stampCount,
+        stampAccumKg: appState.stampAccumKg,
+        nextNoteSeq: appState.nextNoteSeq,
+        waSentCount: appState.waSentCount,
+        waLogs: appState.waLogs,
+        posSettings: appState.posSettings,
+        servicePrices: POS_SERVICES.reduce((acc, s) => { acc[s.id] = s.price; return acc; }, {}),
+        customers: appState.customers,
+        orders: appState.orders
+      };
+    }
+
+    function pushToGoogleSheets(notify = false) {
+      const url = getGoogleSheetUrl();
+      if (!url) {
+        if (notify) showBanner('Masukkan URL Web App Google Sheets terlebih dahulu.', true);
+        return;
+      }
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'sync_pos_state', state: buildPosSnapshot() })
+      }).then(() => {
+        const now = new Date();
+        const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+        const statusEl = document.getElementById('posCloudSyncStatus');
+        if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700">Tersinkron ke Google Sheets (${t})</span>`;
+        if (notify) showBanner(`Data POS berhasil dikirim ke Google Sheets (${t}).`);
+      }).catch(() => {
+        if (notify) showBanner('Gagal mengirim data ke Google Sheets. Periksa koneksi internet.', true);
+      });
+    }
+
+    async function pullFromGoogleSheets(notify = false) {
+      const url = getGoogleSheetUrl();
+      if (!url) {
+        if (notify) showBanner('Masukkan URL Web App Google Sheets terlebih dahulu.', true);
+        return;
+      }
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.status === 'ok' && data.posState) {
+          localStorage.setItem(STORAGE_KEY_V24, JSON.stringify(data.posState));
+          loadAppState();
+          renderCustomerSuggestions();
+          renderLoyaltyWidgets();
+          renderPosServiceCards();
+          renderStackSelector();
+          recalcPosNote();
+          if (notify) showBanner('Database POS berhasil ditarik dari Google Sheets.');
+        } else if (notify) {
+          showBanner('Google Sheets masih kosong, mengirim data lokal pertama kali...');
+          pushToGoogleSheets(false);
+        }
+      } catch (_) {
+        if (notify) showBanner('Gagal mengambil data dari Google Sheets.', true);
+      }
+    }
+
     function saveAppState() {
       try {
-        const snapshot = {
-          quotaKg: appState.quotaKg,
-          stampCount: appState.stampCount,
-          stampAccumKg: appState.stampAccumKg,
-          nextNoteSeq: appState.nextNoteSeq,
-          waSentCount: appState.waSentCount,
-          waLogs: appState.waLogs,
-          posSettings: appState.posSettings,
-          servicePrices: POS_SERVICES.reduce((acc, s) => { acc[s.id] = s.price; return acc; }, {}),
-          customers: appState.customers,
-          orders: appState.orders
-        };
+        const snapshot = buildPosSnapshot();
         localStorage.setItem(STORAGE_KEY_V24, JSON.stringify(snapshot));
+        if (getGoogleSheetUrl()) {
+          pushToGoogleSheets(false);
+        }
       } catch (_) {}
     }
 
@@ -997,25 +1089,28 @@
         const raw = localStorage.getItem(STORAGE_KEY_V24);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          if (typeof parsed.quotaKg === 'number') appState.quotaKg = parsed.quotaKg;
-          if (typeof parsed.stampCount === 'number') appState.stampCount = parsed.stampCount;
-          if (typeof parsed.stampAccumKg === 'number') appState.stampAccumKg = parsed.stampAccumKg;
-          if (typeof parsed.nextNoteSeq === 'number') appState.nextNoteSeq = parsed.nextNoteSeq;
-          if (typeof parsed.waSentCount === 'number') appState.waSentCount = parsed.waSentCount;
-          if (Array.isArray(parsed.waLogs)) appState.waLogs = parsed.waLogs;
-          if (parsed.posSettings && typeof parsed.posSettings === 'object') {
-            appState.posSettings = { ...appState.posSettings, ...parsed.posSettings };
-          }
-          if (parsed.servicePrices && typeof parsed.servicePrices === 'object') {
-            POS_SERVICES.forEach((s) => {
-              if (typeof parsed.servicePrices[s.id] === 'number' && parsed.servicePrices[s.id] > 0) {
-                s.price = parsed.servicePrices[s.id];
-              }
-            });
-          }
-          if (parsed.customers && typeof parsed.customers === 'object') appState.customers = parsed.customers;
-          if (Array.isArray(parsed.orders)) appState.orders = parsed.orders;
+        if (!parsed || typeof parsed !== 'object') return;
+        if (typeof parsed.quotaKg === 'number') appState.quotaKg = parsed.quotaKg;
+        if (typeof parsed.stampCount === 'number') appState.stampCount = parsed.stampCount;
+        if (typeof parsed.stampAccumKg === 'number') appState.stampAccumKg = parsed.stampAccumKg;
+        if (typeof parsed.nextNoteSeq === 'number') appState.nextNoteSeq = parsed.nextNoteSeq;
+        if (typeof parsed.waSentCount === 'number') appState.waSentCount = parsed.waSentCount;
+        if (Array.isArray(parsed.waLogs)) appState.waLogs = parsed.waLogs;
+        if (parsed.posSettings && typeof parsed.posSettings === 'object') {
+          appState.posSettings = { ...appState.posSettings, ...parsed.posSettings };
+        }
+        if (parsed.servicePrices && typeof parsed.servicePrices === 'object') {
+          POS_SERVICES.forEach((s) => {
+            if (typeof parsed.servicePrices[s.id] === 'number' && parsed.servicePrices[s.id] > 0) {
+              s.price = parsed.servicePrices[s.id];
+            }
+          });
+        }
+        if (parsed.customers && typeof parsed.customers === 'object') {
+          appState.customers = parsed.customers;
+        }
+        if (Array.isArray(parsed.orders)) {
+          appState.orders = parsed.orders;
         }
       } catch (_) {}
     }
@@ -2172,6 +2267,12 @@
       document.getElementById('setZone1FreeKg').value = cfg.zone1FreeKg;
       document.getElementById('setZone2Fee').value = cfg.zone2Fee;
       document.getElementById('setZone2FreeKg').value = cfg.zone2FreeKg;
+      const gsInp = document.getElementById('setGoogleSheetUrl');
+      if (gsInp) gsInp.value = getGoogleSheetUrl();
+      const statusEl = document.getElementById('posCloudSyncStatus');
+      if (statusEl && getGoogleSheetUrl()) {
+        statusEl.innerHTML = `<span class="text-emerald-700">Status Cloud: Terhubung ke Google Sheets</span>`;
+      }
 
       const listEl = document.getElementById('settingsServicePricesList');
       listEl.innerHTML = POS_SERVICES.map((s) => `
@@ -2742,6 +2843,9 @@
     setPosPayMethod('QRIS');
     recalcPosNote();
     changeTrackerLanguage();
+    if (getGoogleSheetUrl()) {
+      pullFromGoogleSheets(false);
+    }
   </script>
 </body>
 </html>
