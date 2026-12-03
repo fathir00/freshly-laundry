@@ -507,14 +507,22 @@
         <!-- Sinkronisasi Data POS & Keamanan PIN Owner -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
-            <h3 class="text-sm font-extrabold text-navy-900">Sinkronisasi Data dari POS Kasir</h3>
+            <h3 class="text-sm font-extrabold text-navy-900">Sinkronisasi Cloud Google Sheets &amp; POS</h3>
             <p class="text-[11px] text-slate-500">
-              Terhubung otomatis ke penyimpanan POS (<code class="font-mono text-navy-900">freshly_laundry_pos_state_v24</code>) atau impor file backup JSON dari perangkat kasir.
+              Tempel URL Web App Google Apps Script (<code class="font-mono text-navy-900">/exec</code>) untuk menarik omzet, nota, member, dan menyimpan pengeluaran kas secara real-time.
             </p>
+            <div class="flex gap-1.5">
+              <input id="ownerGoogleSheetUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:bg-white focus:border-brandBlue-500" />
+              <button type="button" onclick="saveOwnerGoogleSheetUrl()"
+                class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                Hubungkan
+              </button>
+            </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <button type="button" onclick="syncFromPosStorage(true)"
                 class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition cursor-pointer">
-                ↻ Tarik Data POS Sekarang
+                ↻ Tarik Data Cloud / POS
               </button>
               <label class="px-3.5 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-xs font-bold transition cursor-pointer">
                 Import Backup JSON POS
@@ -548,6 +556,9 @@
   <script>
     const POS_SHARED_STORAGE_KEY = 'freshly_laundry_pos_state_v24';
     const OWNER_CONFIG_KEY = 'freshly_laundry_owner_cfg_v2';
+    const GSHEET_URL_KEY = 'freshly_laundry_gsheet_webapp_url';
+    // Tempel URL Web App Google Apps Script (/exec) Anda di bawah ini agar otomatis terhubung di semua perangkat:
+    const DEFAULT_GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/TEMPEL_URL_WEB_APP_ANDA_DI_SINI/exec';
 
     const ownerState = {
       activeTab: 'overview',
@@ -559,35 +570,29 @@
       avgRevenuePerKg: 8200,
       avgVarPerKg: 2200,
       fixedCosts: {
-        payroll: 5400000,
-        rent: 3200000,
-        utilities: 1850000,
-        depreciation: 1500000
+        payroll: 5500000,
+        rent: 3500000,
+        utilities: 1750000,
+        depreciation: 1200000
       },
-      lastSyncAt: 'Data Bawaan',
-      syncSource: 'Default / Local',
-      customers: {
-        '081345128890': { name: 'Rizky Pratama', phone: '0813-4512-8890', tier: 'Gold Keluarga', quotaKg: 14.5, stampCount: 4, stampAccumKg: 42 },
-        '085891203341': { name: 'Dina Maharani', phone: '0858-9120-3341', tier: 'Silver Ritel', quotaKg: 0, stampCount: 2, stampAccumKg: 24 },
-        '082177651102': { name: 'Kos Melati Indah (Mitra)', phone: '0821-7765-1102', tier: 'VIP Mitra Kos', quotaKg: 28.0, stampCount: 6, stampAccumKg: 60 },
-        '081933029981': { name: 'Budi Santoso', phone: '0819-3302-9981', tier: 'Silver Ritel', quotaKg: 0, stampCount: 1, stampAccumKg: 15 },
-        '087854102267': { name: 'Sari Wulandari', phone: '0878-5410-2267', tier: 'Gold Keluarga', quotaKg: 6.5, stampCount: 3, stampAccumKg: 31 }
-      },
-      orders: [
-        { code: 'FL-20261203-105', time: '11:20 WIB', customer: 'Rizky Pratama', phone: '0813-4512-8890', stack: 1, stage: 3, weightKg: 6.5, serviceSummary: 'Cuci Komplit Reguler (6.5 kg)', total: 48750, varCost: 14300, payMethod: 'QRIS', paid: true },
-        { code: 'FL-20261203-104', time: '10:35 WIB', customer: 'Dina Maharani', phone: '0858-9120-3341', stack: 2, stage: 4, weightKg: 4.0, serviceSummary: 'Express 3 Jam (4 kg)', total: 60000, varCost: 12800, payMethod: 'Transfer Bank', paid: true },
-        { code: 'FL-20261203-103', time: '09:50 WIB', customer: 'Kos Melati Indah (Mitra)', phone: '0821-7765-1102', stack: 3, stage: 5, weightKg: 14.0, serviceSummary: 'Cuci Komplit Reguler (14 kg)', total: 105000, varCost: 30800, payMethod: 'QRIS', paid: true },
-        { code: 'FL-20261203-102', time: '09:05 WIB', customer: 'Budi Santoso', phone: '0819-3302-9981', stack: 4, stage: 6, weightKg: 3.0, serviceSummary: 'Sepatu Deep Clean (1 psg), Self-Service (1 siklus)', total: 68000, varCost: 16000, payMethod: 'Tunai', paid: true },
-        { code: 'FL-20261203-101', time: '08:15 WIB', customer: 'Sari Wulandari', phone: '0878-5410-2267', stack: 5, stage: 7, weightKg: 5.0, serviceSummary: 'Cuci Komplit Reguler (5 kg), Bedcover Queen (1 pcs)', total: 69500, varCost: 20000, payMethod: 'E-Wallet', paid: true }
-      ],
-      pettyCash: [
-        { id: 'PC-1', time: '08:40 WIB', desc: 'Tukar Galon Air Mineral Kios', amount: 20000 },
-        { id: 'PC-2', time: '10:15 WIB', desc: 'Beli Plastik Packing & Selotip', amount: 35000 }
-      ]
+      pettyCash: [],
+      customers: {},
+      orders: [],
+      lastSyncAt: 'Belum tersinkron',
+      syncSource: 'Mode Offline / Menunggu Sync'
     };
 
     function fmtRp(n) {
       return 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function getOwnerGoogleSheetUrl() {
+      const saved = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+      if (saved) return saved;
+      if (DEFAULT_GSHEET_WEBAPP_URL && !DEFAULT_GSHEET_WEBAPP_URL.includes('TEMPEL_URL_WEB_APP_ANDA_DI_SINI')) {
+        return DEFAULT_GSHEET_WEBAPP_URL.trim();
+      }
+      return '';
     }
 
     function fmtKg(kg) {
@@ -642,13 +647,28 @@
           fixedCosts: ownerState.fixedCosts,
           pettyCash: ownerState.pettyCash
         }));
+        const gsUrl = getOwnerGoogleSheetUrl();
+        if (gsUrl) {
+          fetch(gsUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'sync_petty_cash', pettyCash: ownerState.pettyCash })
+          }).catch(() => {});
+        }
       } catch (_) {}
     }
 
+    function saveOwnerGoogleSheetUrl() {
+      const inp = document.getElementById('ownerGoogleSheetUrl');
+      if (!inp) return;
+      localStorage.setItem(GSHEET_URL_KEY, inp.value.trim());
+      syncFromPosStorage(true);
+    }
+
     function lockOwnerScreen() {
-      document.getElementById('ownerMainContent').classList.add('hidden');
       document.getElementById('ownerLockScreen').classList.remove('hidden');
-      document.getElementById('ownerPinInput').focus();
+      document.getElementById('ownerMainContent').classList.add('hidden');
     }
 
     function unlockOwnerDashboard() {
@@ -658,7 +678,7 @@
         document.getElementById('ownerLockScreen').classList.add('hidden');
         document.getElementById('ownerMainContent').classList.remove('hidden');
         renderAllOwnerViews();
-        showOwnerBanner('Akses Owner terverifikasi.');
+        showOwnerBanner('Akses Owner berhasil dibuka.');
       } else {
         showOwnerBanner('PIN Owner tidak sesuai.', true);
       }
@@ -667,15 +687,64 @@
     function selectOwnerTab(tab) {
       ownerState.activeTab = tab;
       ['overview', 'analytics', 'audit', 'ledger', 'settings'].forEach((t) => {
-        const view = document.getElementById(`ownerView-${t}`);
-        const nav = document.getElementById(`ownerNav-${t}`);
-        if (view) view.classList.toggle('hidden', t !== tab);
-        if (nav) {
-          nav.className = t === tab
+        const viewEl = document.getElementById(`ownerView-${t}`);
+        const navBtn = document.getElementById(`ownerNav-${t}`);
+        if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+        if (navBtn) {
+          navBtn.className = t === tab
             ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brandBlue-600 text-white shadow-sm shrink-0 transition cursor-pointer'
             : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-100 hover:bg-navy-800 shrink-0 transition cursor-pointer';
         }
       });
+      renderAllOwnerViews();
+    }
+
+    async function syncFromPosStorage(manual = false) {
+      const gsUrl = getOwnerGoogleSheetUrl();
+      if (gsUrl) {
+        try {
+          const res = await fetch(gsUrl);
+          const cloud = await res.json();
+          if (cloud && cloud.status === 'ok' && cloud.posState) {
+            localStorage.setItem(POS_SHARED_STORAGE_KEY, JSON.stringify(cloud.posState));
+            if (Array.isArray(cloud.ownerPettyCash) && cloud.ownerPettyCash.length > 0) {
+              ownerState.pettyCash = cloud.ownerPettyCash;
+            }
+            applyLocalPosSnapshot(cloud.posState, 'Google Sheets Cloud', manual);
+            return;
+          }
+        } catch (_) {
+          if (manual) showOwnerBanner('Koneksi Google Sheets terganggu, membaca data lokal...', true);
+        }
+      }
+
+      try {
+        const raw = localStorage.getItem(POS_SHARED_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          applyLocalPosSnapshot(parsed, 'Live POS Kasir (Browser Storage)', manual);
+        } else if (manual) {
+          showOwnerBanner('Data POS kasir belum ditemukan. Hubungkan URL Google Sheets atau Import Backup JSON.', true);
+        }
+      } catch (_) {}
+      renderAllOwnerViews();
+    }
+
+    function applyLocalPosSnapshot(parsed, sourceLabel, manual) {
+      if (parsed && Array.isArray(parsed.orders)) {
+        ownerState.orders = parsed.orders;
+        if (parsed.customers && typeof parsed.customers === 'object') {
+          ownerState.customers = parsed.customers;
+        }
+        if (parsed.posSettings && parsed.posSettings.outletName) {
+          ownerState.outletName = parsed.posSettings.outletName;
+        }
+        const now = new Date();
+        ownerState.lastSyncAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+        ownerState.syncSource = sourceLabel;
+        document.getElementById('syncStatusText').textContent = `Sinkron ${ownerState.lastSyncAt}`;
+        if (manual) showOwnerBanner(`Berhasil menyinkronkan ${ownerState.orders.length} nota dari ${sourceLabel}.`);
+      }
       renderAllOwnerViews();
     }
 
@@ -690,32 +759,6 @@
         }
       });
       renderExecutiveOverview();
-    }
-
-    function syncFromPosStorage(manual = false) {
-      try {
-        const raw = localStorage.getItem(POS_SHARED_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.orders)) {
-            ownerState.orders = parsed.orders;
-            if (parsed.customers && typeof parsed.customers === 'object') {
-              ownerState.customers = parsed.customers;
-            }
-            if (parsed.posSettings && parsed.posSettings.outletName) {
-              ownerState.outletName = parsed.posSettings.outletName;
-            }
-            const now = new Date();
-            ownerState.lastSyncAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
-            ownerState.syncSource = 'Live POS Kasir (Browser Storage)';
-            document.getElementById('syncStatusText').textContent = `Sinkron ${ownerState.lastSyncAt}`;
-            if (manual) showOwnerBanner(`Berhasil menyinkronkan ${ownerState.orders.length} nota dari POS Kasir.`);
-          }
-        } else if (manual) {
-          showOwnerBanner('Data POS kasir belum ditemukan di browser ini. Gunakan Import Backup JSON bila berbeda perangkat.', true);
-        }
-      } catch (_) {}
-      renderAllOwnerViews();
     }
 
     function importPosBackupJson(event) {
@@ -1082,6 +1125,8 @@
       document.getElementById('fcDepreciationInput').value = ownerState.fixedCosts.depreciation;
 
       document.getElementById('chkRequirePinOnStart').checked = ownerState.requirePinOnStart;
+      const gsInp = document.getElementById('ownerGoogleSheetUrl');
+      if (gsInp) gsInp.value = getOwnerGoogleSheetUrl();
 
       const fixedTotal = getMonthlyFixedTotal();
       const marginPerKg = Math.max(1000, ownerState.avgRevenuePerKg - ownerState.avgVarPerKg);
