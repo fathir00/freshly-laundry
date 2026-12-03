@@ -90,17 +90,21 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span id="syncStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/30 text-[11px] font-semibold text-emerald-200">
+          <select id="ownerBranchFilter" onchange="selectOwnerBranchFilter(this.value)" aria-label="Filter Cabang Owner"
+            class="rounded-xl bg-navy-950/80 border border-white/20 px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-blue-400 cursor-pointer">
+            <option value="ALL">Semua Cabang (20 Outlet)</option>
+          </select>
+          <span id="syncStatusPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/30 text-[11px] font-semibold text-emerald-200">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span id="syncStatusText">Tersinkron POS</span>
           </span>
           <button type="button" onclick="syncFromPosStorage(true)"
             class="px-3 py-1.5 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-500 text-white text-xs font-bold transition cursor-pointer">
-            ↻ Sync POS
+            ↻ Sync
           </button>
           <button type="button" onclick="lockOwnerScreen()"
             class="px-3 py-1.5 rounded-xl bg-navy-950/70 hover:bg-navy-950 text-blue-200 border border-white/10 text-xs font-semibold transition cursor-pointer">
-            Kunci PIN
+            PIN
           </button>
         </div>
       </div>
@@ -256,6 +260,32 @@
             <h3 class="text-sm font-extrabold text-navy-900">Komposisi Metode Pembayaran</h3>
             <p class="text-[11px] text-slate-500">Distribusi arus kas masuk dari seluruh nota tercatat.</p>
             <div id="ownerPaymentBreakdown" class="space-y-2.5 pt-1 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Performa & Peringkat Multi-Cabang (20 Outlet) -->
+        <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-navy-900">Perbandingan Performa Antar-Cabang (Multi-Outlet)</h3>
+              <p class="text-[11px] text-slate-500">Klik nama cabang untuk memfilter seluruh dashboard ke cabang tersebut, atau pilih Semua Cabang.</p>
+            </div>
+            <span id="ovActiveBranchesBadge" class="px-2.5 py-1 rounded-full bg-blue-50 text-brandBlue-700 text-[11px] font-bold">0 Cabang Aktif</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs num-align">
+              <thead>
+                <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400">
+                  <th class="py-2 px-2">Cabang</th>
+                  <th class="py-2 px-2 text-right">Nota</th>
+                  <th class="py-2 px-2 text-right">Volume</th>
+                  <th class="py-2 px-2 text-right">Omzet Hari Ini</th>
+                  <th class="py-2 px-2 text-right">Margin Kotor</th>
+                  <th class="py-2 px-2 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ownerBranchComparisonBody" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -560,12 +590,18 @@
     // Tempel URL Web App Google Apps Script (/exec) Anda di bawah ini agar otomatis terhubung di semua perangkat:
     const DEFAULT_GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/TEMPEL_URL_WEB_APP_ANDA_DI_SINI/exec';
 
+    const BRANCH_LIST = Array.from({ length: 20 }, (_, i) => {
+      const num = String(i + 1).padStart(2, '0');
+      return { id: `CBG-${num}`, defaultName: `FRESHLY LAUNDRY — Cabang ${num}` };
+    });
+
     const ownerState = {
       activeTab: 'overview',
+      selectedBranch: 'ALL',
       period: 'day',
       pin: '1234',
       requirePinOnStart: false,
-      outletName: 'FRESHLY LAUNDRY',
+      outletName: 'FRESHLY LAUNDRY (GRUP 20 CABANG)',
       targetDailyKg: 140,
       avgRevenuePerKg: 8200,
       avgVarPerKg: 2200,
@@ -575,12 +611,63 @@
         utilities: 1750000,
         depreciation: 1200000
       },
+      branchesData: {},
       pettyCash: [],
       customers: {},
       orders: [],
       lastSyncAt: 'Belum tersinkron',
       syncSource: 'Mode Offline / Menunggu Sync'
     };
+
+    function initOwnerBranchDropdown() {
+      const sel = document.getElementById('ownerBranchFilter');
+      if (!sel) return;
+      const opts = ['<option value="ALL">Semua Cabang (Konsolidasi 20 Outlet)</option>'].concat(
+        BRANCH_LIST.map((b) => {
+          const bData = ownerState.branchesData[b.id];
+          const label = (bData && bData.posSettings && bData.posSettings.outletName) ? bData.posSettings.outletName : `${b.id} • Cabang ${b.id.slice(-2)}`;
+          return `<option value="${b.id}">${label}</option>`;
+        })
+      );
+      sel.innerHTML = opts.join('');
+      sel.value = ownerState.selectedBranch;
+    }
+
+    function selectOwnerBranchFilter(branchId) {
+      ownerState.selectedBranch = branchId || 'ALL';
+      rebuildOwnerScopedData();
+      renderAllOwnerViews();
+    }
+
+    function rebuildOwnerScopedData() {
+      const target = ownerState.selectedBranch;
+      const mergedOrders = [];
+      const mergedCustomers = {};
+
+      Object.keys(ownerState.branchesData).forEach((bId) => {
+        if (target !== 'ALL' && target !== bId) return;
+        const bState = ownerState.branchesData[bId] || {};
+        const bName = (bState.posSettings && bState.posSettings.outletName) || `Cabang ${bId.slice(-2)}`;
+        (bState.orders || []).forEach((o) => {
+          mergedOrders.push({ ...o, outletId: bId, outletName: bName });
+        });
+        const custs = bState.customers || {};
+        Object.keys(custs).forEach((k) => {
+          mergedCustomers[`${bId}_${k}`] = { ...custs[k], outletId: bId, outletName: bName };
+        });
+      });
+
+      ownerState.orders = mergedOrders;
+      ownerState.customers = mergedCustomers;
+
+      if (target === 'ALL') {
+        const activeCount = Object.keys(ownerState.branchesData).length;
+        ownerState.outletName = `FRESHLY LAUNDRY (${activeCount || 20} CABANG)`;
+      } else {
+        const bState = ownerState.branchesData[target];
+        ownerState.outletName = (bState && bState.posSettings && bState.posSettings.outletName) || `FRESHLY LAUNDRY — ${target}`;
+      }
+    }
 
     function fmtRp(n) {
       return 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
@@ -705,40 +792,59 @@
         try {
           const res = await fetch(gsUrl);
           const cloud = await res.json();
-          if (cloud && cloud.status === 'ok' && cloud.posState) {
-            localStorage.setItem(POS_SHARED_STORAGE_KEY, JSON.stringify(cloud.posState));
-            if (Array.isArray(cloud.ownerPettyCash) && cloud.ownerPettyCash.length > 0) {
-              ownerState.pettyCash = cloud.ownerPettyCash;
+          if (cloud && cloud.status === 'ok') {
+            const branchesMap = (cloud.branches && typeof cloud.branches === 'object') ? cloud.branches : {};
+            if (Object.keys(branchesMap).length === 0 && cloud.posState) {
+              const fallbackId = (cloud.posState.posSettings && cloud.posState.posSettings.outletId) || 'CBG-01';
+              branchesMap[fallbackId] = cloud.posState;
             }
-            applyLocalPosSnapshot(cloud.posState, 'Google Sheets Cloud', manual);
+            ownerState.branchesData = branchesMap;
+            ownerState.pettyCash = Array.isArray(cloud.ownerPettyCash) ? cloud.ownerPettyCash : [];
+            rebuildOwnerScopedData();
+            initOwnerBranchDropdown();
+            const now = new Date();
+            ownerState.lastSyncAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+            ownerState.syncSource = `Google Sheets Cloud (${Object.keys(branchesMap).length} Cabang)`;
+            document.getElementById('syncStatusText').textContent = `Sinkron ${ownerState.lastSyncAt}`;
+            renderAllOwnerViews();
+            if (manual) showOwnerBanner(`Tersinkron ${Object.keys(branchesMap).length} cabang (${ownerState.orders.length} nota).`);
             return;
           }
         } catch (_) {
-          if (manual) showOwnerBanner('Koneksi Google Sheets terganggu, membaca data lokal...', true);
+          if (manual) showOwnerBanner('Koneksi Google Sheets terganggu, memeriksa penyimpanan lokal...', true);
         }
       }
 
       try {
-        const raw = localStorage.getItem(POS_SHARED_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          applyLocalPosSnapshot(parsed, 'Live POS Kasir (Browser Storage)', manual);
+        const localBranches = {};
+        BRANCH_LIST.forEach((b) => {
+          const raw = localStorage.getItem(`freshly_laundry_pos_state_${b.id}`);
+          if (raw) {
+            localBranches[b.id] = JSON.parse(raw);
+          }
+        });
+        ownerState.branchesData = localBranches;
+        rebuildOwnerScopedData();
+        initOwnerBranchDropdown();
+        if (Object.keys(localBranches).length > 0) {
+          const now = new Date();
+          ownerState.lastSyncAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+          ownerState.syncSource = `Penyimpanan Lokal (${Object.keys(localBranches).length} Cabang)`;
+          document.getElementById('syncStatusText').textContent = `Sinkron ${ownerState.lastSyncAt}`;
+          if (manual) showOwnerBanner(`Berhasil memuat ${Object.keys(localBranches).length} cabang dari lokal.`);
         } else if (manual) {
-          showOwnerBanner('Data POS kasir belum ditemukan. Hubungkan URL Google Sheets atau Import Backup JSON.', true);
+          showOwnerBanner('Menunggu URL Web App Google Sheets untuk menarik data cabang.');
         }
+        renderAllOwnerViews();
       } catch (_) {}
-      renderAllOwnerViews();
     }
 
     function applyLocalPosSnapshot(parsed, sourceLabel, manual) {
       if (parsed && Array.isArray(parsed.orders)) {
-        ownerState.orders = parsed.orders;
-        if (parsed.customers && typeof parsed.customers === 'object') {
-          ownerState.customers = parsed.customers;
-        }
-        if (parsed.posSettings && parsed.posSettings.outletName) {
-          ownerState.outletName = parsed.posSettings.outletName;
-        }
+        const bId = (parsed.posSettings && parsed.posSettings.outletId) || 'CBG-01';
+        ownerState.branchesData[bId] = parsed;
+        rebuildOwnerScopedData();
+        initOwnerBranchDropdown();
         const now = new Date();
         ownerState.lastSyncAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
         ownerState.syncSource = sourceLabel;
@@ -801,10 +907,14 @@
       const dayGross = dayOmzet - dayVar;
 
       const fixedMonthly = getMonthlyFixedTotal();
-      const dayFixed = Math.round(fixedMonthly / 30);
+      const activeBranchMultiplier = ownerState.selectedBranch === 'ALL'
+        ? Math.max(1, Object.keys(ownerState.branchesData).length)
+        : 1;
+      const totalFixedMonthly = fixedMonthly * activeBranchMultiplier;
+      const dayFixed = Math.round(totalFixedMonthly / 30);
       const dayNet = dayGross - dayFixed;
 
-      const targetKg = Math.max(10, Number(ownerState.targetDailyKg) || 140);
+      const targetKg = Math.max(10, Number(ownerState.targetDailyKg) || 140) * activeBranchMultiplier;
       const avgRevKg = Math.max(1000, Number(ownerState.avgRevenuePerKg) || 8200);
       const avgVarKg = Math.max(500, Number(ownerState.avgVarPerKg) || 2200);
       const marginPerKg = Math.max(1000, avgRevKg - avgVarKg);
@@ -812,14 +922,14 @@
       const weekKg = Number((dayKg * 6 + targetKg).toFixed(1));
       const weekOmzet = dayOmzet * 6 + targetKg * avgRevKg;
       const weekVar = dayVar * 6 + targetKg * avgVarKg;
-      const weekFixed = Math.round(fixedMonthly * (7 / 30));
+      const weekFixed = Math.round(totalFixedMonthly * (7 / 30));
       const weekNet = (weekOmzet - weekVar) - weekFixed;
 
       const monthKg = targetKg * 30;
       const monthOmzet = monthKg * avgRevKg;
       const monthVar = monthKg * avgVarKg;
-      const monthNet = (monthOmzet - monthVar) - fixedMonthly;
-      const bepKg = Math.ceil(fixedMonthly / marginPerKg);
+      const monthNet = (monthOmzet - monthVar) - totalFixedMonthly;
+      const bepKg = Math.ceil(totalFixedMonthly / marginPerKg);
 
       // Hero Income Cards
       document.getElementById('ovDayOrderCountBadge').textContent = `${orders.length} Nota`;
@@ -861,12 +971,12 @@
       document.getElementById('ovVolumeTargetSub').textContent = `${targetPct}% dari target ${targetKg} kg/hari`;
 
       document.getElementById('ovBepSubtitle').textContent =
-        `Biaya Tetap: ${fmtRp(fixedMonthly)}/bln • Titik Impas (BEP): ${bepKg.toLocaleString('id-ID')} kg/bln (${(bepKg / 30).toFixed(1).replace('.', ',')} kg/hari).`;
+        `Biaya Tetap (${activeBranchMultiplier} Cabang): ${fmtRp(totalFixedMonthly)}/bln • Titik Impas (BEP): ${bepKg.toLocaleString('id-ID')} kg/bln (${(bepKg / 30).toFixed(1).replace('.', ',')} kg/hari).`;
 
       const projRows = [
         { key: 'day', label: 'Harian (Live POS)', kg: dayKg, omzet: dayOmzet, varCost: dayVar, fixed: dayFixed, net: dayNet },
         { key: 'week', label: 'Mingguan (Proyeksi 7 Hari)', kg: weekKg, omzet: weekOmzet, varCost: weekVar, fixed: weekFixed, net: weekNet },
-        { key: 'month', label: 'Bulanan (Target 30 Hari)', kg: monthKg, omzet: monthOmzet, varCost: monthVar, fixed: fixedMonthly, net: monthNet }
+        { key: 'month', label: 'Bulanan (Target 30 Hari)', kg: monthKg, omzet: monthOmzet, varCost: monthVar, fixed: totalFixedMonthly, net: monthNet }
       ];
 
       document.getElementById('ownerProjectionBody').innerHTML = projRows.map((r) => `
@@ -896,6 +1006,46 @@
           </div>
         `;
       }).join('');
+
+      // Tabel Perbandingan Antar-Cabang
+      const branchIds = Object.keys(ownerState.branchesData);
+      const badgeEl = document.getElementById('ovActiveBranchesBadge');
+      if (badgeEl) badgeEl.textContent = `${branchIds.length} / 20 Cabang Terhubung`;
+      const compBody = document.getElementById('ownerBranchComparisonBody');
+      if (compBody) {
+        if (branchIds.length === 0) {
+          compBody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">Belum ada transaksi cabang yang masuk dari Google Sheets.</td></tr>`;
+        } else {
+          const rows = branchIds.map((bId) => {
+            const bState = ownerState.branchesData[bId] || {};
+            const bName = (bState.posSettings && bState.posSettings.outletName) || `FRESHLY LAUNDRY — ${bId}`;
+            const bOrders = bState.orders || [];
+            const bKg = bOrders.reduce((s, o) => s + (Number(o.weightKg) || 0), 0);
+            const bOmzet = bOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+            const bVar = bOrders.reduce((s, o) => s + (Number(o.varCost) || 0), 0);
+            return { bId, bName, count: bOrders.length, bKg, bOmzet, margin: bOmzet - bVar };
+          }).sort((a, b) => b.bOmzet - a.bOmzet);
+
+          compBody.innerHTML = rows.map((r) => `
+            <tr class="${ownerState.selectedBranch === r.bId ? 'bg-blue-50/70 font-semibold' : ''}">
+              <td class="py-2.5 px-2">
+                <div class="font-bold text-navy-900">${r.bName}</div>
+                <div class="text-[10px] text-slate-400">${r.bId}</div>
+              </td>
+              <td class="py-2.5 px-2 text-right font-bold">${r.count}</td>
+              <td class="py-2.5 px-2 text-right">${fmtKg(r.bKg)}</td>
+              <td class="py-2.5 px-2 text-right font-bold text-navy-900">${fmtRp(r.bOmzet)}</td>
+              <td class="py-2.5 px-2 text-right font-extrabold text-emerald-700">${fmtRp(r.margin)}</td>
+              <td class="py-2.5 px-2 text-right">
+                <button type="button" onclick="selectOwnerBranchFilter('${r.bId}')"
+                  class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brandBlue-600 hover:text-white text-[10px] font-bold text-navy-900 transition cursor-pointer">
+                  Detail Cabang
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+      }
     }
 
     function renderBusinessAnalytics() {
@@ -1088,22 +1238,25 @@
           <tr>
             <td class="py-2.5 px-2">
               <div class="font-bold text-navy-900">${o.code}</div>
-              <div class="text-[10px] text-slate-400">${o.time}</div>
+              <div class="text-[10px] text-brandBlue-700 font-bold">${o.outletId || 'CBG-01'} • ${o.time}</div>
             </td>
             <td class="py-2.5 px-2">
               <div class="font-bold text-slate-800">${o.customer}</div>
               <div class="text-[10px] text-slate-400">${o.phone}</div>
             </td>
             <td class="py-2.5 px-2">
-              <span class="px-2 py-0.5 rounded bg-navy-900 text-white text-[10px] font-bold">Stack ${o.stack}</span>
-              <span class="text-[10px] text-brandBlue-700 font-bold ml-1">Tahap ${o.stage}</span>
+              <span class="px-2 py-0.5 rounded bg-navy-800 text-white text-[10px] font-bold">Stack ${o.stack || 1}</span>
+              <div class="text-[10px] text-brandBlue-700 font-semibold mt-0.5">Tahap ${o.stage || 1}</div>
             </td>
-            <td class="py-2.5 px-2 text-slate-700">${o.serviceSummary}</td>
-            <td class="py-2.5 px-2 text-right font-bold">${fmtKg(o.weightKg)}</td>
             <td class="py-2.5 px-2">
-              <span class="font-semibold text-slate-700">${o.payMethod}</span>
-              <span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${o.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                ${o.paid ? 'Lunas' : 'Belum'}
+              <div class="text-slate-700 font-medium">${o.serviceSummary || '-'}</div>
+              <div class="text-[10px] text-slate-400">${o.address || '-'}</div>
+            </td>
+            <td class="py-2.5 px-2 text-right font-bold text-slate-800">${fmtKg(o.weightKg)}</td>
+            <td class="py-2.5 px-2">
+              <div class="font-bold text-slate-700">${o.payMethod || 'Tunai'}</div>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${o.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${o.paid ? 'Lunas' : 'Belum Lunas'}
               </span>
             </td>
             <td class="py-2.5 px-2 text-right font-bold text-navy-900">${fmtRp(o.total)}</td>
@@ -1114,71 +1267,88 @@
     }
 
     function populateOwnerSettingsForm() {
-      document.getElementById('setBizOutletName').value = ownerState.outletName;
-      document.getElementById('setBizTargetDailyKg').value = ownerState.targetDailyKg;
-      document.getElementById('setBizAvgRevenuePerKg').value = ownerState.avgRevenuePerKg;
-      document.getElementById('setBizAvgVarPerKg').value = ownerState.avgVarPerKg;
+      const setOutlet = document.getElementById('setBizOutletName');
+      if (setOutlet) setOutlet.value = ownerState.outletName;
+      const setDaily = document.getElementById('setBizTargetDailyKg');
+      if (setDaily) setDaily.value = ownerState.targetDailyKg;
+      const setRev = document.getElementById('setBizAvgRevenuePerKg');
+      if (setRev) setRev.value = ownerState.avgRevenuePerKg;
+      const setVar = document.getElementById('setBizAvgVarPerKg');
+      if (setVar) setVar.value = ownerState.avgVarPerKg;
 
-      document.getElementById('fcPayrollInput').value = ownerState.fixedCosts.payroll;
-      document.getElementById('fcRentInput').value = ownerState.fixedCosts.rent;
-      document.getElementById('fcUtilitiesInput').value = ownerState.fixedCosts.utilities;
-      document.getElementById('fcDepreciationInput').value = ownerState.fixedCosts.depreciation;
+      const fc = ownerState.fixedCosts;
+      if (document.getElementById('fcPayrollInput')) document.getElementById('fcPayrollInput').value = fc.payroll;
+      if (document.getElementById('fcRentInput')) document.getElementById('fcRentInput').value = fc.rent;
+      if (document.getElementById('fcUtilitiesInput')) document.getElementById('fcUtilitiesInput').value = fc.utilities;
+      if (document.getElementById('fcDepreciationInput')) document.getElementById('fcDepreciationInput').value = fc.depreciation;
 
-      document.getElementById('chkRequirePinOnStart').checked = ownerState.requirePinOnStart;
+      const totalFixed = getMonthlyFixedTotal();
+      const marginKg = Math.max(1000, (Number(ownerState.avgRevenuePerKg) || 8200) - (Number(ownerState.avgVarPerKg) || 2200));
+      const bepKg = Math.ceil(totalFixed / marginKg);
+      const banner = document.getElementById('fcBepSummaryBanner');
+      if (banner) {
+        banner.textContent = `Total Biaya Tetap per Cabang: ${fmtRp(totalFixed)}/bulan • Titik Impas (BEP): ${bepKg.toLocaleString('id-ID')} kg/bulan (${(bepKg / 30).toFixed(1).replace('.', ',')} kg/hari).`;
+      }
+
       const gsInp = document.getElementById('ownerGoogleSheetUrl');
       if (gsInp) gsInp.value = getOwnerGoogleSheetUrl();
+      const pinChk = document.getElementById('chkRequirePinOnStart');
+      if (pinChk) pinChk.checked = Boolean(ownerState.requirePinOnStart);
 
-      const fixedTotal = getMonthlyFixedTotal();
-      const marginPerKg = Math.max(1000, ownerState.avgRevenuePerKg - ownerState.avgVarPerKg);
-      const bepKg = Math.ceil(fixedTotal / marginPerKg);
-      document.getElementById('fcBepSummaryBanner').innerHTML =
-        `Total Biaya Tetap: <strong>${fmtRp(fixedTotal)}/bln</strong> • Titik Impas (BEP): <strong>${bepKg.toLocaleString('id-ID')} kg/bln</strong> (atau <strong>${(bepKg / 30).toFixed(1).replace('.', ',')} kg/hari</strong> pada rata-rata margin ${fmtRp(marginPerKg)}/kg).`;
-
-      document.getElementById('syncDiagnosticsBox').innerHTML = `
-        <div>Sumber Data Aktif: <strong>${ownerState.syncSource}</strong></div>
-        <div>Sinkronisasi Terakhir: <strong>${ownerState.lastSyncAt}</strong> • Jumlah Nota: <strong>${ownerState.orders.length} Nota</strong></div>
-      `;
+      const diagBox = document.getElementById('syncDiagnosticsBox');
+      if (diagBox) {
+        diagBox.innerHTML = `
+          <div>Sumber Sinkronisasi: <strong>${ownerState.syncSource}</strong></div>
+          <div>Terakhir Sinkron: <strong>${ownerState.lastSyncAt}</strong></div>
+          <div>Cabang Terhubung: <strong>${Object.keys(ownerState.branchesData).length} / 20 Outlet</strong></div>
+        `;
+      }
     }
 
     function saveOwnerFinancialSettings() {
-      ownerState.outletName = (document.getElementById('setBizOutletName').value || '').trim() || 'FRESHLY LAUNDRY';
-      ownerState.targetDailyKg = Math.max(10, Number(document.getElementById('setBizTargetDailyKg').value) || 140);
-      ownerState.avgRevenuePerKg = Math.max(1000, Number(document.getElementById('setBizAvgRevenuePerKg').value) || 8200);
-      ownerState.avgVarPerKg = Math.max(500, Number(document.getElementById('setBizAvgVarPerKg').value) || 2200);
+      const nameVal = (document.getElementById('setBizOutletName')?.value || '').trim();
+      if (nameVal) ownerState.outletName = nameVal;
+      ownerState.targetDailyKg = Math.max(10, Number(document.getElementById('setBizTargetDailyKg')?.value) || 140);
+      ownerState.avgRevenuePerKg = Math.max(1000, Number(document.getElementById('setBizAvgRevenuePerKg')?.value) || 8200);
+      ownerState.avgVarPerKg = Math.max(500, Number(document.getElementById('setBizAvgVarPerKg')?.value) || 2200);
 
       ownerState.fixedCosts = {
-        payroll: Math.max(0, Number(document.getElementById('fcPayrollInput').value) || 0),
-        rent: Math.max(0, Number(document.getElementById('fcRentInput').value) || 0),
-        utilities: Math.max(0, Number(document.getElementById('fcUtilitiesInput').value) || 0),
-        depreciation: Math.max(0, Number(document.getElementById('fcDepreciationInput').value) || 0)
+        payroll: Math.max(0, Number(document.getElementById('fcPayrollInput')?.value) || 0),
+        rent: Math.max(0, Number(document.getElementById('fcRentInput')?.value) || 0),
+        utilities: Math.max(0, Number(document.getElementById('fcUtilitiesInput')?.value) || 0),
+        depreciation: Math.max(0, Number(document.getElementById('fcDepreciationInput')?.value) || 0)
       };
 
       saveOwnerConfig();
       renderAllOwnerViews();
-      showOwnerBanner('Pengaturan bisnis, kapasitas target, dan kalkulator BEP berhasil disimpan.');
+      showOwnerBanner('Pengaturan finansial & titik impas (BEP) berhasil disimpan.');
     }
 
     function changeOwnerPin() {
-      const nextPin = (document.getElementById('newOwnerPinInput').value || '').trim();
+      const inp = document.getElementById('newOwnerPinInput');
+      const nextPin = (inp?.value || '').trim();
       if (nextPin.length < 4) {
-        showOwnerBanner('PIN baru minimal 4 karakter.', true);
+        showOwnerBanner('PIN Owner minimal 4 karakter/digit.', true);
         return;
       }
       ownerState.pin = nextPin;
-      document.getElementById('newOwnerPinInput').value = '';
+      if (inp) inp.value = '';
       saveOwnerConfig();
-      showOwnerBanner('PIN Owner berhasil diperbarui.');
+      showOwnerBanner('PIN layar Owner berhasil diperbarui.');
     }
 
     function toggleRequirePinOnStart() {
-      ownerState.requirePinOnStart = document.getElementById('chkRequirePinOnStart').checked;
+      const chk = document.getElementById('chkRequirePinOnStart');
+      ownerState.requirePinOnStart = Boolean(chk?.checked);
       saveOwnerConfig();
-      showOwnerBanner(ownerState.requirePinOnStart ? 'PIN akan diminta setiap kali halaman dibuka.' : 'Dashboard akan langsung menampilkan ikhtisar pendapatan saat dibuka.');
+      showOwnerBanner(ownerState.requirePinOnStart ? 'PIN akan diminta saat dashboard dibuka.' : 'Dashboard langsung terbuka tanpa PIN awal.');
     }
 
     function exportOwnerExecutiveCsv() {
-      const headers = ['Kode Nota', 'Waktu', 'Pelanggan', 'No WhatsApp', 'Stack', 'Tahap', 'Layanan', 'Berat (Kg)', 'Metode Bayar', 'Status Lunas', 'Omzet (Rp)', 'Biaya Variabel (Rp)', 'Margin Kotor (Rp)'];
+      const headers = ['ID Cabang', 'Nama Cabang', 'Kode Nota', 'Waktu', 'Pelanggan', 'No WhatsApp', 'Stack', 'Tahap', 'Layanan', 'Berat (Kg)', 'Metode Bayar', 'Status Lunas', 'Omzet (Rp)', 'Biaya Variabel (Rp)', 'Margin Kotor (Rp)'];
       const rows = ownerState.orders.map((o) => [
+        o.outletId || 'CBG-01',
+        `"${String(o.outletName || 'Freshly Laundry').replace(/"/g, '""')}"`,
         o.code,
         o.time,
         `"${String(o.customer || '').replace(/"/g, '""')}"`,
@@ -1199,22 +1369,23 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Laporan_Owner_Freshly_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `Laporan_MultiCabang_Freshly_${ownerState.selectedBranch}_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showOwnerBanner('Laporan CSV eksekutif Owner berhasil diunduh.');
+      showOwnerBanner('Laporan CSV eksekutif multi-cabang berhasil diunduh.');
     }
 
     window.addEventListener('storage', (e) => {
-      if (e.key === POS_SHARED_STORAGE_KEY) {
+      if (e.key && e.key.startsWith('freshly_laundry_pos_state_')) {
         syncFromPosStorage(false);
       }
     });
 
     window.onload = function () {
       loadOwnerConfig();
+      initOwnerBranchDropdown();
       syncFromPosStorage(false);
       if (ownerState.requirePinOnStart) {
         lockOwnerScreen();
