@@ -2268,7 +2268,7 @@
     }
 
     function downloadJsonBackup() {
-      const raw = localStorage.getItem(STORAGE_KEY_V24) || JSON.stringify(appState);
+      const raw = localStorage.getItem(getBranchStorageKey()) || JSON.stringify(appState);
       const blob = new Blob([raw], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2292,7 +2292,7 @@
             showBanner('Format file backup JSON tidak valid.', true);
             return;
           }
-          localStorage.setItem(STORAGE_KEY_V24, JSON.stringify(parsed));
+          localStorage.setItem(getBranchStorageKey(), JSON.stringify(parsed));
           loadAppState();
           renderCustomerSuggestions();
           renderLoyaltyWidgets();
