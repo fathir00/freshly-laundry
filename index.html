@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRESHLY LAUNDRY — POS &amp; Tracker v2.4 (Fresh Every Wear.)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          },
+          colors: {
+            navy: {
+              950: '#071426',
+              900: '#0F294A',
+              800: '#13315C',
+              700: '#1C437A',
+              600: '#25569B'
+            },
+            brandBlue: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              200: '#BFDBFE',
+              500: '#2563EB',
+              600: '#1D4ED8',
+              700: '#1E40AF'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F7FB;
+      background-image: radial-gradient(circle at top right, rgba(29, 78, 216, 0.05), transparent 42%);
+      color: #1E293B;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .num-align {
+      font-variant-numeric: tabular-nums;
+    }
+    .surface-card {
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .surface-card:hover {
+      border-color: rgba(37, 99, 235, 0.28);
+      box-shadow: 0 8px 24px -12px rgba(15, 41, 74, 0.12);
+    }
+    .barcode-bars {
+      background-image: repeating-linear-gradient(
+        90deg,
+        #0F294A 0px,
+        #0F294A 2px,
+        transparent 2px,
+        transparent 4px,
+        #0F294A 4px,
+        #0F294A 5px,
+        transparent 5px,
+        transparent 8px,
+        #1D4ED8 8px,
+        #1D4ED8 10px,
+        transparent 10px,
+        transparent 12px
+      );
+    }
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printReceiptZone,
+      #printReceiptZone * {
+        visibility: visible !important;
+      }
+      #printReceiptZone {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #FFFFFF !important;
+        padding: 16px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-navy-900">
+  <!-- Top Navy Header & Navigation Bar -->
+  <header class="bg-navy-800 text-white sticky top-0 z-30 shadow-md border-b border-navy-900/50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-2.5 space-y-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white p-1 shadow-sm flex items-center justify-center shrink-0">
+            <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Freshly Laundry Emblem">
+              <defs>
+                <linearGradient id="flHeaderShield" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1E40AF" />
+                  <stop offset="100%" stop-color="#0F294A" />
+                </linearGradient>
+                <linearGradient id="flHeaderDrop" x1="38" y1="28" x2="55" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="100%" stop-color="#1D4ED8" />
+                </linearGradient>
+              </defs>
+              <path d="M32 6L52 13.5V29.5C52 42.8 43.6 53.1 32 58C20.4 53.1 12 42.8 12 29.5V13.5L32 6Z" fill="url(#flHeaderShield)" stroke="#0F294A" stroke-width="2" />
+              <path d="M23 12H41L45 21L32 28L19 21L23 12Z" fill="#F8FAFC" stroke="#0F294A" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M25 12L32 19L39 12" fill="#FFFFFF" stroke="#0F294A" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M32 19V34" stroke="#0F294A" stroke-width="1.7" stroke-linecap="round" />
+              <path d="M47 28C47 28 39 38.2 39 43.8C39 48.2 42.6 51.8 47 51.8C51.4 51.8 55 48.2 55 43.8C55 38.2 47 28 47 28Z" fill="url(#flHeaderDrop)" stroke="#FFFFFF" stroke-width="2" />
+              <ellipse cx="44.3" cy="43.2" rx="1.5" ry="2.8" transform="rotate(-16 44.3 43.2)" fill="#FFFFFF" opacity="0.9" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm sm:text-base font-extrabold tracking-wide text-white uppercase">FRESHLY LAUNDRY</span>
+              <span class="px-2 py-0.5 rounded-full bg-navy-950/75 border border-white/15 text-[10px] font-bold text-blue-100">
+                POS &amp; Tracker v2.4
+              </span>
+            </div>
+            <p class="text-[11px] text-blue-100/90 italic leading-tight">Fresh Every Wear.</p>
+          </div>
+        </div>
+
+        <span id="headerRoleIndicator" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-navy-950/60 border border-white/15 text-[11px] font-semibold text-blue-100">
+          Admin Outlet
+        </span>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Navigasi Aplikasi">
+        <button type="button" id="navTab-pos" onclick="selectMainTab('pos')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brandBlue-600 text-white shadow-sm shrink-0 transition cursor-pointer">
+          Kasir &amp; POS
+        </button>
+        <button type="button" id="navTab-tracker" onclick="selectMainTab('tracker')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-100 hover:bg-navy-900/70 shrink-0 transition cursor-pointer">
+          Order Tracker &amp; Scanner
+        </button>
+        <button type="button" id="navTab-members" onclick="selectMainTab('members')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-100 hover:bg-navy-900/70 shrink-0 transition cursor-pointer">
+          Member &amp; Loyalty
+        </button>
+        <button type="button" id="navTab-settings" onclick="selectMainTab('settings')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-100 hover:bg-navy-900/70 shrink-0 transition cursor-pointer">
+          Pengaturan POS
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-4">
+    <!-- Non-blocking Banner Feedback -->
+    <div id="appBanner" class="hidden rounded-2xl bg-navy-900 text-white px-4 py-3 text-xs font-semibold shadow-md border border-blue-400/30 flex items-center justify-between gap-3">
+      <span id="appBannerText"></span>
+      <button type="button" onclick="hideBanner()" class="text-blue-200 hover:text-white font-bold px-1.5 cursor-pointer" aria-label="Tutup pemberitahuan">✕</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: KASIR & POS                                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-pos" class="space-y-4">
+      <!-- Card 1: Data Pelanggan & Program Loyalitas -->
+      <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-brandBlue-600"></span>
+            <h2 class="text-sm font-extrabold text-navy-900">Data Pelanggan &amp; Program Loyalitas</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="fillSampleCustomer('kos')"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">
+              + Contoh Kos
+            </button>
+            <button type="button" onclick="fillSampleCustomer('keluarga')"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">
+              + Contoh Keluarga
+            </button>
+            <button type="button" onclick="resetDemoDatabase()"
+              class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition cursor-pointer" title="Reset penyimpanan lokal ke data awal">
+              Reset Data
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="posCustomerPhone" class="block text-[11px] font-bold text-slate-700 mb-1">No. Whatsapp (Auto-Cek Member &amp; Tracker)</label>
+            <input id="posCustomerPhone" type="text" list="customerPhoneSuggestions" oninput="handleCustomerPhoneLookup()" placeholder="Ketik 0812-xxxx-xxxx..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-brandBlue-500 outline-none" />
+            <datalist id="customerPhoneSuggestions"></datalist>
+          </div>
+          <div>
+            <label for="posCustomerName" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Pelanggan / Mitra</label>
+            <input id="posCustomerName" type="text" placeholder="Contoh: Nadia Kusuma / Kos Asri"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-brandBlue-500 outline-none" />
+          </div>
+        </div>
+        <div id="memberLookupBadge" class="hidden rounded-xl bg-blue-50/80 border border-blue-200/80 px-3 py-2 text-[11px] text-navy-900 flex flex-wrap items-center justify-between gap-2"></div>
+
+        <!-- Two Loyalty Sub-cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Paket Kuota Bulanan (Prepaid) -->
+          <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-navy-900">Paket Kuota Bulanan (Prepaid)</span>
+              <span class="text-[11px] text-slate-600">Aktif: <strong id="activeQuotaKgDisplay" class="text-navy-900">14,5 kg</strong></span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span>+ 20 Kg: <strong class="text-brandBlue-700">Rp135.000</strong> (45 hr)</span>
+              <span>+ 40 Kg: <strong class="text-brandBlue-700">Rp250.000</strong> (60 hr)</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="buyQuotaPackage(20, 135000)"
+                  class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-[11px] font-bold transition cursor-pointer">
+                  Beli 20 Kg
+                </button>
+                <button type="button" onclick="buyQuotaPackage(40, 250000)"
+                  class="px-3 py-1.5 rounded-lg bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-[11px] font-bold transition cursor-pointer">
+                  Beli 40 Kg
+                </button>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkUseQuota" type="checkbox" onchange="recalcPosNote()" class="rounded border-slate-300" />
+                <span>Potong Kuota</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Fresh Stamp Loyalty -->
+          <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-navy-900">Fresh Stamp Loyalty</span>
+              <span id="stampCountLabel" class="text-[11px] font-extrabold text-brandBlue-700">4 / 6 Stamp</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Tiap 10 kg = 1 stamp • 6 stamp = Gratis 3 kg Reguler</p>
+            <div id="stampSegmentsBar" class="grid grid-cols-6 gap-1"></div>
+            <div class="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkClaimFree3Kg" type="checkbox" onchange="toggleLoyaltyFree3Kg()" class="rounded border-slate-300" />
+                <span>Klaim Gratis 3 Kg</span>
+              </label>
+              <span id="stampAccumulationLabel" class="text-slate-500">Akumulasi: 42 kg</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Daftar Layanan Freshly Laundry (Terupdate) -->
+      <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-brandBlue-600"></span>
+              <h2 class="text-sm font-extrabold text-navy-900">Daftar Layanan Freshly Laundry (Terupdate)</h2>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">Klik layanan untuk menambahkan ke keranjang nota aktif</p>
+          </div>
+
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+            <button type="button" id="filterSvc-all" onclick="setServiceFilter('all')"
+              class="px-2.5 py-1 rounded-lg bg-navy-800 text-white cursor-pointer">Semua</button>
+            <button type="button" id="filterSvc-kilo_self" onclick="setServiceFilter('kilo_self')"
+              class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-navy-900 cursor-pointer">Kiloan &amp; Self</button>
+            <button type="button" id="filterSvc-satuan" onclick="setServiceFilter('satuan')"
+              class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-navy-900 cursor-pointer">Bedcover &amp; Sepatu</button>
+          </div>
+        </div>
+
+        <div id="posServiceCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Row 3: Assign Unit Mesin (Stack 1–5) & Layanan Antar-Jemput & Ongkir -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Assign Unit Mesin (Stack 1-5) -->
+        <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-navy-900">Assign Unit Mesin (Stack 1–5)</h3>
+            <span class="text-[11px] font-bold text-brandBlue-700">1 Mesin = 1 Pelanggan</span>
+          </div>
+          <p class="text-[11px] text-slate-500">Pilih washer/dryer khusus untuk nota ini agar tidak tercampur.</p>
+          <div id="stackSelectorGrid" class="grid grid-cols-5 gap-2 pt-1"></div>
+        </div>
+
+        <!-- Layanan Antar-Jemput & Ongkir -->
+        <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+          <h3 class="text-sm font-extrabold text-navy-900">Layanan Antar-Jemput &amp; Ongkir</h3>
+          <p class="text-[11px] text-slate-500">
+            Zona &lt;2 km min 8 kg gratis (else Rp6.000) • Zona 2–4 km min 12 kg gratis (else Rp12.000).
+          </p>
+          <select id="posDeliveryZone" onchange="recalcPosNote()"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:border-brandBlue-500 outline-none">
+            <option value="pickup">Ambil Sendiri di Kios (Gratis / Rp0)</option>
+            <option value="zone1">Zona 1 (&lt;2 km) Antar-Jemput</option>
+            <option value="zone2">Zona 2 (2–4 km) Antar-Jemput</option>
+          </select>
+          <input id="posDeliveryAddress" type="text" placeholder="Alamat / titik ancer-ancer &amp; jadwal rute (Pagi 08:30 / Sore 16:00)"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-brandBlue-500 outline-none" />
+        </div>
+      </div>
+
+      <!-- Card 4: NOTA AKTIF & METODE PEMBAYARAN -->
+      <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">NOTA AKTIF</span>
+            <div id="activeInvoiceCodeDisplay" class="text-base font-extrabold text-navy-900">FL-20261203-106</div>
+          </div>
+          <button type="button" onclick="clearPosCart()" class="text-xs font-bold text-rose-600 hover:text-rose-700 cursor-pointer">
+            Kosongkan
+          </button>
+        </div>
+
+        <div id="posCartItemsContainer" class="space-y-2"></div>
+
+        <div class="rounded-xl bg-slate-50/80 border border-slate-200/70 p-3.5 space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Total Berat Kiloan Nota:</span>
+            <strong id="posTotalWeightText" class="text-slate-800">0,0 kg</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Subtotal Layanan:</span>
+            <strong id="posSubtotalText" class="text-slate-800">Rp0</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Ongkir (Gratis / Ambil di kios):</span>
+            <strong id="posShippingText" class="text-slate-800">Rp0</strong>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-200/80">
+            <span class="text-sm font-extrabold text-navy-900">Total Tagihan</span>
+            <span id="posGrandTotalText" class="text-base font-extrabold text-navy-900">Rp0</span>
+          </div>
+        </div>
+
+        <!-- Metode Pembayaran (Tunai & Non-Tunai) -->
+        <div class="space-y-3">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+            METODE PEMBAYARAN (TUNAI &amp; NON-TUNAI)
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="payBtn-QRIS" onclick="setPosPayMethod('QRIS')"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-brandBlue-500 bg-brandBlue-50/70 text-navy-900 transition cursor-pointer">
+              QRIS (Dinamis/Statis)
+            </button>
+            <button type="button" id="payBtn-Transfer Bank" onclick="setPosPayMethod('Transfer Bank')"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:border-slate-300 transition cursor-pointer">
+              Transfer Bank
+            </button>
+            <button type="button" id="payBtn-E-Wallet" onclick="setPosPayMethod('E-Wallet')"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:border-slate-300 transition cursor-pointer">
+              E-Wallet
+            </button>
+            <button type="button" id="payBtn-Tunai" onclick="setPosPayMethod('Tunai')"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:border-slate-300 transition cursor-pointer">
+              Tunai (Cash)
+            </button>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="posChannelLabel" class="text-xs font-bold text-slate-700">Pilih Channel QRIS:</span>
+              <span id="posPaidStatusBadge" class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold">
+                Menunggu Pembayaran
+              </span>
+            </div>
+
+            <select id="posChannelSelect" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-brandBlue-500"></select>
+
+            <!-- Kalkulator Uang Tunai & Kembalian (Tampil saat Tunai) -->
+            <div id="cashCalculatorBox" class="hidden rounded-xl bg-white border border-slate-200 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="posCashReceivedInput" class="text-[11px] font-bold text-slate-700">Uang Tunai Diterima (Rp):</label>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="setExactCashAmount()" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer">Uang Pas</button>
+                  <button type="button" onclick="addQuickCashNote(50000)" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer">+50rb</button>
+                  <button type="button" onclick="addQuickCashNote(100000)" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer">+100rb</button>
+                </div>
+              </div>
+              <input id="posCashReceivedInput" type="number" min="0" step="500" oninput="recalcCashChange()" placeholder="Masukkan nominal uang tunai..."
+                class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-navy-900 outline-none focus:border-brandBlue-500" />
+              <div class="flex items-center justify-between text-xs pt-0.5">
+                <span class="text-slate-500">Kembalian Pelanggan:</span>
+                <strong id="posCashChangeDisplay" class="text-emerald-700 font-extrabold num-align">Rp0</strong>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+            <button type="button" onclick="openPaymentInstructionPreview()"
+              class="text-[11px] font-bold text-brandBlue-600 hover:underline cursor-pointer">
+              Buka Kode QRIS / Instruksi Bayar
+            </button>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input id="chkPaymentConfirmed" type="checkbox" onchange="updatePaidBadge()" class="rounded border-slate-300" />
+              <span>Konfirmasi Lunas</span>
+            </label>
+          </div>
+          <!-- Input Catatan Khusus Pakaian Kasir -->
+          <div class="pt-1">
+            <input id="posOrderSpecialNotes" type="text" placeholder="Catatan khusus pakaian (mis: Pisah baju putih, noda kerah, alergi pewangi)..."
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-brandBlue-500" />
+          </div>
+        </div>
+
+        <button type="button" onclick="createNoteAndSendToTracker()"
+            class="w-full py-3.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
+            ⊕ Buat Nota &amp; Kirim ke Tracker
+          </button>
+
+          <!-- Pengaturan Otomatisasi Struk Setelah Nota Dibuat -->
+          <div class="rounded-xl bg-blue-50/70 border border-blue-200/80 p-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span class="font-bold text-navy-900">Setelah Buat Nota:</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none">
+                <input id="chkAutoOpenReceiptModal" type="checkbox" checked class="rounded border-slate-300 text-brandBlue-600" />
+                <span>Tampilkan Struk &amp; Siap Cetak</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 font-semibold text-emerald-800 cursor-pointer select-none">
+                <input id="chkAutoOpenWaReceipt" type="checkbox" checked class="rounded border-emerald-300 text-emerald-600" />
+                <span>Otomatis Kirim Struk WA</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: ORDER TRACKER & BARCODE SCANNER                                -->
+    <!-- ===================================================================== -->
+    <section id="view-tracker" class="hidden space-y-4">
+      <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-navy-900">Order Tracker 7 Tahap &amp; Scanner Barcode Nota</h2>
+            <p class="text-[11px] text-slate-500">Pindai barcode/QR struk atau klik tahap untuk memicu notifikasi WhatsApp otomatis.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input id="chkAutoWaOnStageChange" type="checkbox" checked onchange="toggleAutoWaSetting()" class="rounded border-slate-300" />
+              <span>Auto-WA Tiap Tahap</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Barcode / QR Scanner Bar -->
+        <div class="rounded-xl bg-slate-50 border border-slate-200/90 p-3.5 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="scannerCodeInput" type="text" onkeydown="if(event.key==='Enter') runBarcodeScanProcess()"
+              placeholder="Scan atau ketik kode nota (contoh: FL-20261203-105)..."
+              class="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-navy-900 outline-none focus:border-brandBlue-500" />
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="runBarcodeScanProcess()"
+                class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold transition cursor-pointer">
+                Proses Scan
+              </button>
+              <button type="button" onclick="toggleCameraBarcodeScanner()"
+                class="px-3.5 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-xs font-bold transition cursor-pointer">
+                Kamera QR
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-slate-500 font-semibold">Scan Cepat:</span>
+              <div id="scannerQuickChips" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none">
+              <input id="chkScannerAutoAdvance" type="checkbox" checked class="rounded border-slate-300" />
+              <span>Otomatis Naik +1 Tahap saat Scan</span>
+            </label>
+          </div>
+
+          <div id="scannerStatusText" class="text-[11px] text-slate-500">Status Scanner: Siap memindai nota pelanggan.</div>
+
+          <div id="cameraScannerPanel" class="hidden rounded-xl bg-navy-950 p-3 text-white space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span id="cameraScannerStatus" class="text-blue-200">Menginisialisasi kamera...</span>
+              <button type="button" onclick="stopCameraBarcodeScanner()" class="px-2 py-0.5 rounded bg-rose-600 text-[11px] font-bold cursor-pointer">Tutup Kamera</button>
+            </div>
+            <video id="barcodeVideoPreview" class="w-full max-h-56 rounded-lg bg-black object-cover" playsinline muted></video>
+          </div>
+        </div>
+
+        <!-- Bahasa Notifikasi & Webhook Opsional -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-xl border border-slate-200/80 p-3 space-y-1.5">
+            <label for="trackerLangSelector" class="block text-[11px] font-bold text-navy-900">Bahasa Template Notifikasi Pelanggan</label>
+            <select id="trackerLangSelector" onchange="changeTrackerLanguage()"
+              class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 outline-none">
+              <option value="id_pro">Bahasa Indonesia (Profesional)</option>
+              <option value="en_concierge">English Concierge (Resident / Guest)</option>
+              <option value="b2b_corp">Mitra B2B / Kos &amp; Korporat</option>
+            </select>
+            <p id="trackerLangSubnote" class="text-[10px] text-slate-500">Narasi resmi, santun, dan informatif dalam Bahasa Indonesia.</p>
+            <div id="trackerMessagePreview" class="text-[10px] italic text-brandBlue-700 bg-blue-50/60 p-2 rounded-lg"></div>
+          </div>
+
+          <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-emerald-950">Log Dispatch WhatsApp &amp; Webhook</span>
+              <span id="waDispatchCountBadge" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">0 Terkirim</span>
+            </div>
+            <input id="waWebhookUrlInput" type="url" placeholder="Opsional: URL Webhook WA Gateway (Fonnte / Wablas / API)..."
+              class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-700 outline-none" />
+            <div id="waDispatchLogList" class="space-y-1 text-[10px] max-h-24 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Ringkasan 7 Tahap -->
+        <div id="sevenStageSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+
+        <!-- Pencarian & Filter Tahap -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="trackerSearchInput" type="text" oninput="renderTrackerView()" placeholder="Cari kode nota atau nama pelanggan..."
+            class="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs font-medium text-slate-800 outline-none focus:bg-white focus:border-brandBlue-500" />
+          <select id="trackerStageFilter" onchange="renderTrackerView()"
+            class="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none">
+            <option value="all">Semua Tahap (1–7)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="trackerOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: MEMBER & LOYALTY CRM                                           -->
+    <!-- ===================================================================== -->
+    <section id="view-members" class="hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">Total Member Terdaftar</div>
+          <div id="memberKpiTotalCount" class="text-lg font-extrabold text-navy-900 mt-1">0 Member</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">Saldo Kuota Beredar</div>
+          <div id="memberKpiTotalQuota" class="text-lg font-extrabold text-brandBlue-700 mt-1">0,0 kg</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">Siap Klaim Gratis 3 Kg</div>
+          <div id="memberKpiReadyReward" class="text-lg font-extrabold text-emerald-700 mt-1">0 Member</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">Akumulasi Volume Member</div>
+          <div id="memberKpiAccumKg" class="text-lg font-extrabold text-navy-900 mt-1">0 kg</div>
+        </div>
+      </div>
+
+      <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3.5">
+        <h2 class="text-sm font-extrabold text-navy-900">Registrasi / Perbarui Data Member</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input id="newMemberPhone" type="text" placeholder="No. WhatsApp (0812-...)"
+            class="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium outline-none focus:bg-white focus:border-brandBlue-500" />
+          <input id="newMemberName" type="text" placeholder="Nama Pelanggan / Mitra Kos"
+            class="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium outline-none focus:bg-white focus:border-brandBlue-500" />
+          <select id="newMemberTier" class="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold outline-none">
+            <option value="Silver Ritel">Silver Ritel</option>
+            <option value="Gold Keluarga">Gold Keluarga</option>
+            <option value="VIP Mitra Kos">VIP Mitra Kos</option>
+          </select>
+          <button type="button" onclick="registerOrUpdateMember()"
+            class="rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold py-2 px-4 transition cursor-pointer">
+            + Simpan Member
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row gap-2 justify-between">
+          <input id="memberSearchInput" type="text" oninput="renderMembersView()" placeholder="Cari nama atau nomor WhatsApp member..."
+            class="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs font-medium outline-none focus:bg-white focus:border-brandBlue-500" />
+          <select id="memberFilterSelect" onchange="renderMembersView()"
+            class="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold outline-none">
+            <option value="all">Semua Member</option>
+            <option value="has_quota">Memiliki Saldo Kuota</option>
+            <option value="ready_reward">Siap Klaim Gratis 3 Kg (6 Stamp)</option>
+          </select>
+        </div>
+
+        <div id="membersCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: PENGATURAN POS & OPERASIONAL KASIR                            -->
+    <!-- ===================================================================== -->
+    <section id="view-settings" class="hidden space-y-4">
+      <!-- Pengaturan Profil Outlet & Struk -->
+      <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-navy-900">Pengaturan Profil Outlet &amp; Identitas Struk</h2>
+            <p class="text-[11px] text-slate-500">Data ini otomatis tampil di bagian atas &amp; bawah Struk Digital maupun pesan WhatsApp pelanggan.</p>
+          </div>
+          <button type="button" onclick="saveOutletAndShippingSettings()"
+            class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold transition cursor-pointer">
+            Simpan Pengaturan
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label for="setOutletName" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Outlet Laundry</label>
+            <input id="setOutletName" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 font-semibold text-slate-800 outline-none focus:bg-white focus:border-brandBlue-500" />
+          </div>
+          <div>
+            <label for="setOutletPhone" class="block text-[11px] font-bold text-slate-700 mb-1">Nomor WhatsApp Admin Outlet</label>
+            <input id="setOutletPhone" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 font-semibold text-slate-800 outline-none focus:bg-white focus:border-brandBlue-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="setOutletAddress" class="block text-[11px] font-bold text-slate-700 mb-1">Alamat &amp; Jam Operasional Outlet</label>
+            <input id="setOutletAddress" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 font-medium text-slate-800 outline-none focus:bg-white focus:border-brandBlue-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="setReceiptGuarantee" class="block text-[11px] font-bold text-slate-700 mb-1">Catatan Garansi &amp; Footer Struk Pelanggan</label>
+            <input id="setReceiptGuarantee" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 font-medium text-slate-800 outline-none focus:bg-white focus:border-brandBlue-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pengaturan Tarif Layanan & Ongkir -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-navy-900">Pengaturan Harga Layanan POS</h3>
+            <button type="button" onclick="saveServicePricesSettings()"
+              class="px-3 py-1.5 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-[11px] font-bold cursor-pointer">
+              Update Tarif
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">Sesuaikan harga kiloan atau satuan sewaktu-waktu tanpa mengubah kode aplikasi.</p>
+          <div id="settingsServicePricesList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-900">Aturan Ongkir &amp; Minimal Gratis Ongkir</h3>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Tarif Zona 1 (&lt;2 km) Rp</label>
+                <input id="setZone1Fee" type="number" step="500" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold text-navy-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Min. Gratis Ongkir Z1 (Kg)</label>
+                <input id="setZone1FreeKg" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold text-navy-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Tarif Zona 2 (2–4 km) Rp</label>
+                <input id="setZone2Fee" type="number" step="500" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold text-navy-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Min. Gratis Ongkir Z2 (Kg)</label>
+                <input id="setZone2FreeKg" type="number" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold text-navy-900 outline-none" />
+              </div>
+            </div>
+            <button type="button" onclick="saveOutletAndShippingSettings()"
+              class="w-full py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold cursor-pointer">
+              Simpan Aturan Ongkir
+            </button>
+          </div>
+
+          <!-- Pengaturan Operasional, Backup & Export Kasir -->
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-900">Keamanan Data Kasir, Backup &amp; Rekap Shift</h3>
+            <p class="text-[11px] text-slate-500">Unduh rekap transaksi shift kasir ke Excel/CSV atau cadangkan seluruh database lokal POS agar aman dari pembersihan browser.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="exportTransactionsCsv()"
+                class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                Export Rekap Shift (CSV)
+              </button>
+              <button type="button" onclick="downloadJsonBackup()"
+                class="py-2.5 px-3 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-xs font-bold transition cursor-pointer">
+                Backup Database (JSON)
+              </button>
+              <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold text-center transition cursor-pointer">
+                Restore Backup (JSON)
+                <input type="file" accept=".json" onchange="restoreJsonBackup(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="resetDemoDatabase()"
+                class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer">
+                Reset Data Awal
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DETAIL NOTA, BARCODE STRUK & KIRIM WHATSAPP                     -->
+    <!-- ===================================================================== -->
+    <div id="notaReceiptModal" class="fixed inset-0 z-50 hidden bg-navy-950/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3.5 max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-brandBlue-600">STRUK DIGITAL &amp; DETAIL NOTA</span>
+            <h3 id="modalNotaTitle" class="text-sm font-extrabold text-navy-900">Detail Nota Pesanan</h3>
+          </div>
+          <button type="button" onclick="closeNotaModal()" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-100 cursor-pointer">
+            Tutup
+          </button>
+        </div>
+
+        <div id="printReceiptZone" class="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-xs space-y-2.5 shadow-2xs"></div>
+
+        <div id="modalWaHistoryBox" class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3 text-[11px] text-emerald-950 space-y-1"></div>
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" id="modalSendFullReceiptWaBtn"
+            class="py-2.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition cursor-pointer">
+            Kirim Struk WA
+          </button>
+          <button type="button" id="modalSendWaNowBtn"
+            class="py-2.5 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition cursor-pointer">
+            Update Tahap WA
+          </button>
+          <button type="button" onclick="window.print()"
+            class="py-2.5 px-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-[11px] font-bold transition cursor-pointer">
+            Cetak Struk
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const POS_SERVICES = [
+      { id: 'reguler', name: 'Cuci Komplit Reguler', price: 7500, unit: 'kg', sub: '24–48 Jam • Setrika Uap', cat: 'kilo_self', isWeight: true, varPerKg: 2200 },
+      { id: 'express_3h', name: 'Express 3 Jam', price: 13500, unit: 'kg', sub: 'Min. 3 Kg • Prioritas Stack', cat: 'kilo_self', isWeight: true, varPerKg: 3200 },
+      { id: 'self_service', name: 'Self-Service (Cuci & Kering)', price: 22000, unit: 'siklus', sub: '1 Siklus Washer + Dryer', cat: 'kilo_self', isWeight: false, varFlat: 6500 },
+      { id: 'bc_single', name: 'Bedcover Single / Kecil', price: 25000, unit: 'pcs', sub: 'Satuan • 1 Mesin Khusus', cat: 'satuan', isWeight: false, varFlat: 7500 },
+      { id: 'bc_queen', name: 'Bedcover Queen / Double', price: 32000, unit: 'pcs', sub: 'Satuan • Kering 100%', cat: 'satuan', isWeight: false, varFlat: 9000 },
+      { id: 'bc_king', name: 'Bedcover King / Extra King', price: 40000, unit: 'pcs', sub: 'Satuan • Beban Besar', cat: 'satuan', isWeight: false, varFlat: 11000 },
+      { id: 'shoe_std', name: 'Sepatu Standar (Kanvas/Mesh)', price: 30000, unit: 'pasang', sub: 'Upper, Midsole & Outsole', cat: 'satuan', isWeight: false, varFlat: 7000 },
+      { id: 'shoe_deep', name: 'Sepatu Deep Clean / Putih / Suede', price: 40000, unit: 'pasang', sub: 'Noda Membandel & Sensitif', cat: 'satuan', isWeight: false, varFlat: 9500 }
+    ];
+
+    const STACK_UNITS = [
+      { num: 1, tag: 'Exp/SS', active: true },
+      { num: 2, tag: 'Exp/SS', active: true },
+      { num: 3, tag: 'Reg', active: true },
+      { num: 4, tag: 'Reg', active: true },
+      { num: 5, tag: 'Reg', active: true }
+    ];
+
+    const PAYMENT_OPTIONS = {
+      'QRIS': {
+        label: 'Pilih Channel QRIS:',
+        channels: [
+          'QRIS Dinamis Freshly Laundry (NMID: ID10260098412)',
+          'QRIS Statis Meja Kasir Outlet Freshly Laundry'
+        ],
+        instruction: 'Scan QRIS Dinamis/Statis Freshly Laundry (NMID: ID10260098412) lalu centang Konfirmasi Lunas.'
+      },
+      'Transfer Bank': {
+        label: 'Pilih Channel Transfer Bank:',
+        channels: [
+          'BCA 527-098-4410 a.n. Freshly Laundry',
+          'Bank Mandiri 157-00-8821903 a.n. Freshly Laundry'
+        ],
+        instruction: 'Transfer sesuai nominal tagihan ke rekening resmi Freshly Laundry dan verifikasi bukti transfer.'
+      },
+      'E-Wallet': {
+        label: 'Pilih Channel E-Wallet:',
+        channels: [
+          'GoPay / GoPay Merchant Freshly Laundry',
+          'OVO / ShopeePay / DANA Outlet Freshly Laundry'
+        ],
+        instruction: 'Pembayaran via E-Wallet terhubung dengan kasir; centang Konfirmasi Lunas setelah dana masuk.'
+      },
+      'Tunai': {
+        label: 'Kas Tunai Kios:',
+        channels: [
+          'Laci Kasir Tunai (Rupiah / Cash)'
+        ],
+        instruction: 'Terima uang tunai di kasir, siapkan kembalian bila ada, dan centang Konfirmasi Lunas.'
+      }
+    };
+
+    const STAGE_LABELS_SHORT = [
+      { id: 1, title: 'Tahap 1', sub: 'Dari Pelanggan' },
+      { id: 2, title: 'Tahap 2', sub: 'Sudah Diterima' },
+      { id: 3, title: 'Tahap 3', sub: 'Sedang Dicuci' },
+      { id: 4, title: 'Tahap 4', sub: 'Setrika & Lipat' },
+      { id: 5, title: 'Tahap 5', sub: 'Sudah Dikemas' },
+      { id: 6, title: 'Tahap 6', sub: 'Antrian Dikirim' },
+      { id: 7, title: 'Tahap 7', sub: 'Selesai Diterima' }
+    ];
+
+    const TRACKER_LANGUAGES = {
+      id_pro: {
+        name: 'Bahasa Indonesia (Profesional)',
+        subnote: 'Narasi resmi, santun, dan informatif dalam Bahasa Indonesia untuk notifikasi pelanggan ritel.',
+        stages: {
+          1: { header: 'Tahap 1 • Serah Terima Pelanggan', msg: 'Pesanan Anda telah diserahkan kepada tim Freshly Laundry.' },
+          2: { header: 'Tahap 2 • Verifikasi Berat & Pemilahan Higienis', msg: 'Cucian Anda telah diterima, ditimbang transparan, dan dipilah sesuai jenis bahan serta warna.' },
+          3: { header: 'Tahap 3 • Proses Pencucian Dedicated (1 Mesin = 1 Pelanggan)', msg: 'Cucian Anda sedang diproses secara higienis pada unit mesin khusus tanpa tercampur milik pelanggan lain.' },
+          4: { header: 'Tahap 4 • Penyetrikaan Uap & Pelipatan Presisi', msg: 'Cucian telah selesai dikeringkan dan sedang melalui proses setrika uap boiler serta pelipatan rapi.' },
+          5: { header: 'Tahap 5 • Pengemasan Terlindungi & Quality Control', msg: 'Hasil cucian telah lolos pemeriksaan kualitas, diberi aroma segar, dan dikemas rapi bersegel.' },
+          6: { header: 'Tahap 6 • Antrean Pengiriman / Siap Pengambilan', msg: 'Pesanan Anda telah siap dan berada dalam antrean pengiriman rute atau siap diambil di outlet.' },
+          7: { header: 'Tahap 7 • Selesai & Diterima Pelanggan', msg: 'Pesanan telah diterima pelanggan. Terima kasih telah mempercayai Freshly Laundry.' }
+        }
+      },
+      en_concierge: {
+        name: 'English Concierge',
+        subnote: 'Polite, clear concierge status notifications in English for international residents and guests.',
+        stages: {
+          1: { header: 'Stage 1 • Handed Over by Customer', msg: 'Your laundry order has been handed over to Freshly Laundry.' },
+          2: { header: 'Stage 2 • Received & Hygienically Sorted', msg: 'Your items have been received at the outlet, transparently weighed, and sorted by fabric and color.' },
+          3: { header: 'Stage 3 • Dedicated Washing (1 Machine = 1 Customer)', msg: 'Your items are currently washing hygienically in a dedicated machine with zero cross-mixing.' },
+          4: { header: 'Stage 4 • Steam Pressing & Precision Folding', msg: 'Your items have been dried and are now undergoing steam pressing and neat folding.' },
+          5: { header: 'Stage 5 • Hygienic Packing & Quality Control', msg: 'Quality check complete, lightly scented, and sealed in protective packaging.' },
+          6: { header: 'Stage 6 • Dispatch Queue / Ready for Pickup', msg: 'Your order is ready in our scheduled delivery queue or available for outlet pickup.' },
+          7: { header: 'Stage 7 • Completed & Received', msg: 'Order received by customer. Thank you for choosing Freshly Laundry.' }
+        }
+      },
+      b2b_corp: {
+        name: 'Mitra B2B / Korporat',
+        subnote: 'Format pelaporan batch terstruktur untuk pengelola kos, apartemen, perkantoran, dan mitra komersial.',
+        stages: {
+          1: { header: 'Tahap 1 • Penyerahan Batch Mitra', msg: 'Batch cucian mitra telah diserahterimakan ke Freshly Laundry.' },
+          2: { header: 'Tahap 2 • Verifikasi Berat & Pencatatan Batch', msg: 'Batch mitra telah diterima, ditimbang, dan tercatat di sistem nota Freshly Laundry.' },
+          3: { header: 'Tahap 3 • Siklus Cuci Komersial Terpisah', msg: 'Batch mitra sedang menjalani pencucian komersial sesuai standar higienis.' },
+          4: { header: 'Tahap 4 • Setrika Uap & Pelipatan Batch', msg: 'Batch mitra sedang melalui proses penyetrikaan uap dan pelipatan standar layanan.' },
+          5: { header: 'Tahap 5 • Kemasan Batch & QC Selesai', msg: 'Batch mitra telah dikemas rapi dan lolos pemeriksaan kualitas akhir.' },
+          6: { header: 'Tahap 6 • Antrean Rute Distribusi Mitra', msg: 'Batch mitra berada dalam antrean pengiriman rute terjadwal.' },
+          7: { header: 'Tahap 7 • Serah Terima Batch Selesai', msg: 'Batch mitra telah diterima. Rekap nota tersimpan pada riwayat transaksi.' }
+        }
+      }
+    };
+
+    const appState = {
+      activeTab: 'pos',
+      serviceFilter: 'all',
+      selectedStack: 1,
+      payMethod: 'QRIS',
+      quotaKg: 14.5,
+      stampCount: 4,
+      stampAccumKg: 42,
+      nextNoteSeq: 106,
+      trackerLang: 'id_pro',
+      waSentCount: 0,
+      waLogs: [],
+      posSettings: {
+        outletName: 'FRESHLY LAUNDRY',
+        outletPhone: '0812-8800-4411',
+        outletAddress: 'Jl. Raya Outlet Freshly Laundry • Buka 07.00–21.00 WIB',
+        receiptGuarantee: 'Garansi Kepuasan 100%: Kurang rapi atau kurang wangi? Klaim setrika ulang / parfum ulang GRATIS maksimal 24 jam setelah diterima.',
+        zone1Fee: 6000,
+        zone1FreeKg: 8,
+        zone2Fee: 12000,
+        zone2FreeKg: 12
+      },
+      customers: {
+        '081345128890': { name: 'Rizky Pratama', phone: '0813-4512-8890', tier: 'Gold Keluarga', quotaKg: 14.5, stampCount: 4, stampAccumKg: 42 },
+        '085891203341': { name: 'Dina Maharani', phone: '0858-9120-3341', tier: 'Silver Ritel', quotaKg: 0, stampCount: 2, stampAccumKg: 24 },
+        '082177651102': { name: 'Kos Melati Indah (Mitra)', phone: '0821-7765-1102', tier: 'VIP Mitra Kos', quotaKg: 28.0, stampCount: 6, stampAccumKg: 60 },
+        '081933029981': { name: 'Budi Santoso', phone: '0819-3302-9981', tier: 'Silver Ritel', quotaKg: 0, stampCount: 1, stampAccumKg: 15 },
+        '087854102267': { name: 'Sari Wulandari', phone: '0878-5410-2267', tier: 'Gold Keluarga', quotaKg: 6.5, stampCount: 3, stampAccumKg: 31 }
+      },
+      cart: [
+        { id: 'reguler', name: 'Cuci Komplit Reguler', price: 7500, qty: 3.0, unit: 'kg', isWeight: true, varCost: 6600 }
+      ],
+      orders: [
+        {
+          code: 'FL-20261203-105',
+          time: '11:20 WIB',
+          customer: 'Rizky Pratama',
+          phone: '0813-4512-8890',
+          stack: 1,
+          stage: 3,
+          weightKg: 6.5,
+          address: 'Ambil sendiri di kios',
+          serviceSummary: 'Cuci Komplit Reguler (6.5 kg)',
+          items: [{ name: 'Cuci Komplit Reguler', qty: 6.5, unit: 'kg', price: 7500 }],
+          shippingFee: 0,
+          total: 48750,
+          varCost: 14300,
+          payMethod: 'QRIS',
+          paid: true,
+          waHistory: []
+        },
+        {
+          code: 'FL-20261203-104',
+          time: '10:35 WIB',
+          customer: 'Dina Maharani',
+          phone: '0858-9120-3341',
+          stack: 2,
+          stage: 4,
+          weightKg: 4.0,
+          address: 'Zona 1 (<2 km) Jl. Margonda Gg. Melati',
+          serviceSummary: 'Express 3 Jam (4 kg)',
+          items: [{ name: 'Express 3 Jam', qty: 4.0, unit: 'kg', price: 13500 }],
+          shippingFee: 6000,
+          total: 60000,
+          varCost: 12800,
+          payMethod: 'Transfer Bank',
+          paid: true,
+          waHistory: []
+        },
+        {
+          code: 'FL-20261203-103',
+          time: '09:50 WIB',
+          customer: 'Kos Melati Indah (Mitra)',
+          phone: '0821-7765-1102',
+          stack: 3,
+          stage: 5,
+          weightKg: 14.0,
+          address: 'Zona 2 (2–4 km) Kos Melati Blok C',
+          serviceSummary: 'Cuci Komplit Reguler (14 kg)',
+          items: [{ name: 'Cuci Komplit Reguler', qty: 14.0, unit: 'kg', price: 7500 }],
+          shippingFee: 0,
+          total: 105000,
+          varCost: 30800,
+          payMethod: 'QRIS',
+          paid: true,
+          waHistory: []
+        },
+        {
+          code: 'FL-20261203-102',
+          time: '09:05 WIB',
+          customer: 'Budi Santoso',
+          phone: '0819-3302-9981',
+          stack: 4,
+          stage: 6,
+          weightKg: 3.0,
+          address: 'Zona 1 (<2 km) Rute Pagi',
+          serviceSummary: 'Sepatu Deep Clean (1 psg), Self-Service (1 siklus)',
+          items: [
+            { name: 'Sepatu Deep Clean / Putih / Suede', qty: 1, unit: 'pasang', price: 40000 },
+            { name: 'Self-Service (Cuci & Kering)', qty: 1, unit: 'siklus', price: 22000 }
+          ],
+          shippingFee: 6000,
+          total: 68000,
+          varCost: 16000,
+          payMethod: 'Tunai',
+          paid: true,
+          waHistory: []
+        },
+        {
+          code: 'FL-20261203-101',
+          time: '08:15 WIB',
+          customer: 'Sari Wulandari',
+          phone: '0878-5410-2267',
+          stack: 5,
+          stage: 7,
+          weightKg: 5.0,
+          address: 'Ambil sendiri di kios',
+          serviceSummary: 'Cuci Komplit Reguler (5 kg), Bedcover Queen (1 pcs)',
+          items: [
+            { name: 'Cuci Komplit Reguler', qty: 5.0, unit: 'kg', price: 7500 },
+            { name: 'Bedcover Queen / Double', qty: 1, unit: 'pcs', price: 32000 }
+          ],
+          shippingFee: 0,
+          total: 69500,
+          varCost: 20000,
+          payMethod: 'E-Wallet',
+          paid: true,
+          waHistory: []
+        }
+      ]
+    };
+
+    const STORAGE_KEY_V24 = 'freshly_laundry_pos_state_v24';
+
+    function normalizePhoneKey(raw) {
+      return String(raw || '').replace(/\D/g, '');
+    }
+
+    function saveAppState() {
+      try {
+        const snapshot = {
+          quotaKg: appState.quotaKg,
+          stampCount: appState.stampCount,
+          stampAccumKg: appState.stampAccumKg,
+          nextNoteSeq: appState.nextNoteSeq,
+          waSentCount: appState.waSentCount,
+          waLogs: appState.waLogs,
+          posSettings: appState.posSettings,
+          servicePrices: POS_SERVICES.reduce((acc, s) => { acc[s.id] = s.price; return acc; }, {}),
+          customers: appState.customers,
+          orders: appState.orders
+        };
+        localStorage.setItem(STORAGE_KEY_V24, JSON.stringify(snapshot));
+      } catch (_) {}
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_V24);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.quotaKg === 'number') appState.quotaKg = parsed.quotaKg;
+          if (typeof parsed.stampCount === 'number') appState.stampCount = parsed.stampCount;
+          if (typeof parsed.stampAccumKg === 'number') appState.stampAccumKg = parsed.stampAccumKg;
+          if (typeof parsed.nextNoteSeq === 'number') appState.nextNoteSeq = parsed.nextNoteSeq;
+          if (typeof parsed.waSentCount === 'number') appState.waSentCount = parsed.waSentCount;
+          if (Array.isArray(parsed.waLogs)) appState.waLogs = parsed.waLogs;
+          if (parsed.posSettings && typeof parsed.posSettings === 'object') {
+            appState.posSettings = { ...appState.posSettings, ...parsed.posSettings };
+          }
+          if (parsed.servicePrices && typeof parsed.servicePrices === 'object') {
+            POS_SERVICES.forEach((s) => {
+              if (typeof parsed.servicePrices[s.id] === 'number' && parsed.servicePrices[s.id] > 0) {
+                s.price = parsed.servicePrices[s.id];
+              }
+            });
+          }
+          if (parsed.customers && typeof parsed.customers === 'object') appState.customers = parsed.customers;
+          if (Array.isArray(parsed.orders)) appState.orders = parsed.orders;
+        }
+      } catch (_) {}
+    }
+
+    function resetDemoDatabase() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_V24);
+      } catch (_) {}
+      location.reload();
+    }
+
+    function renderCustomerSuggestions() {
+      const dl = document.getElementById('customerPhoneSuggestions');
+      if (!dl) return;
+      dl.innerHTML = Object.values(appState.customers)
+        .map((c) => `<option value="${c.phone}">${c.name} • Kuota ${fmtKg(c.quotaKg)}</option>`)
+        .join('');
+    }
+
+    function handleCustomerPhoneLookup() {
+      const phoneInput = document.getElementById('posCustomerPhone');
+      const nameInput = document.getElementById('posCustomerName');
+      const badge = document.getElementById('memberLookupBadge');
+      if (!phoneInput || !badge) return;
+
+      const key = normalizePhoneKey(phoneInput.value);
+      const member = appState.customers[key];
+      if (member) {
+        if (!nameInput.value.trim()) nameInput.value = member.name;
+        appState.quotaKg = member.quotaKg;
+        appState.stampCount = member.stampCount;
+        appState.stampAccumKg = member.stampAccumKg;
+        renderLoyaltyWidgets();
+        badge.innerHTML = `
+          <span>Member Terdaftar: <strong>${member.name}</strong> (${member.phone})</span>
+          <span>Sisa Kuota: <strong>${fmtKg(member.quotaKg)}</strong> • Stamp: <strong>${member.stampCount}/6</strong></span>
+        `;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function estimateCompletionLabel(items) {
+      const hasExpress = (items || []).some((it) => String(it.name || '').toLowerCase().includes('express'));
+      const hasSelf = (items || []).some((it) => String(it.name || '').toLowerCase().includes('self-service'));
+      const now = new Date();
+      if (hasSelf) {
+        now.setMinutes(now.getMinutes() + 75);
+        return `Hari ini, ±${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB (Self-Service)`;
+      }
+      if (hasExpress) {
+        now.setHours(now.getHours() + 3);
+        return `Hari ini, ±${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB (Express 3 Jam)`;
+      }
+      now.setDate(now.getDate() + 1);
+      const tgl = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      return `${tgl}, pukul 17:00 WIB (Reguler)`;
+    }
+
+    function composeDigitalReceiptWaMessage(order) {
+      const member = appState.customers[normalizePhoneKey(order.phone)];
+      const estDone = order.estimatedDone || estimateCompletionLabel(order.items);
+      const cfg = appState.posSettings;
+      const itemLines = (order.items || [])
+        .map((it) => `• ${it.name} (${it.qty} ${it.unit}) = ${fmtRp(it.price * it.qty)}`)
+        .join('\n');
+
+      const lines = [
+        `*STRUK DIGITAL — ${cfg.outletName}*`,
+        '_Fresh Every Wear. • Higienis 1 Mesin = 1 Pelanggan_',
+        `_${cfg.outletAddress}_`,
+        '----------------------------------------',
+        `No. Nota : *${order.code}*`,
+        `Waktu Masuk : ${order.time}`,
+        `Est. Selesai : *${estDone}*`,
+        `Pelanggan : *${order.customer}* (${order.phone})`,
+        `Mesin Khusus : *Stack ${order.stack}*`,
+        `Pengantaran : ${order.address}`,
+        ...(order.specialNote ? [`Catatan Pakaian : _${order.specialNote}_`] : []),
+        '----------------------------------------',
+        '*RINCIAN LAYANAN:*',
+        itemLines,
+        `Ongkir / Antar-Jemput : ${fmtRp(order.shippingFee || 0)}`,
+        `*TOTAL TAGIHAN : ${fmtRp(order.total)}*`,
+        `Pembayaran : *${order.payMethod}* (${order.paid ? 'LUNAS TERVERIFIKASI' : 'MENUNGGU PEMBAYARAN'})`
+      ];
+
+      if (member) {
+        lines.push(
+          '----------------------------------------',
+          `*INFO MEMBER (${member.tier || 'Silver Ritel'}):*`,
+          `Sisa Saldo Kuota : *${fmtKg(member.quotaKg || 0)}*`,
+          `Fresh Stamp : *${member.stampCount || 0} / 6 Stamp* (6 Stamp = Gratis 3 Kg)`
+        );
+      }
+
+      lines.push(
+        '----------------------------------------',
+        `_${cfg.receiptGuarantee}_`,
+        `_Info Outlet WA: ${cfg.outletPhone}_`
+      );
+
+      return lines.join('\n');
+    }
+
+    function sendDigitalReceiptWhatsApp(order) {
+      if (!order) return;
+      const msg = composeDigitalReceiptWaMessage(order);
+      const cleanPhone = String(order.phone || '').replace(/\D/g, '');
+      const waPhone = cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone;
+
+      const now = new Date();
+      const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      order.waHistory = order.waHistory || [];
+      order.waHistory.unshift({
+        time: stamp,
+        code: order.code,
+        customer: order.customer,
+        phone: order.phone,
+        stageTitle: 'Struk Digital Resmi',
+        mode: 'STRUK-WA',
+        message: msg
+      });
+      saveAppState();
+
+      if (waPhone && waPhone !== '6281200000000') {
+        window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      }
+      showBanner(`Struk digital ${order.code} siap dikirim ke WhatsApp ${order.customer}.`);
+    }
+
+    function openNotaModal(code, autoPrint = false) {
+      const order = appState.orders.find((o) => o.code === code);
+      if (!order) return;
+      const lang = TRACKER_LANGUAGES[appState.trackerLang] || TRACKER_LANGUAGES.id_pro;
+      const stInfo = lang.stages[order.stage] || lang.stages[1];
+      const member = appState.customers[normalizePhoneKey(order.phone)];
+      const estDone = order.estimatedDone || estimateCompletionLabel(order.items);
+      const cfg = appState.posSettings;
+
+      document.getElementById('modalNotaTitle').textContent = `Struk Digital ${order.code} — ${order.customer}`;
+      document.getElementById('printReceiptZone').innerHTML = `
+        <div class="text-center border-b border-dashed border-slate-300 pb-2.5 space-y-1">
+          <div class="font-extrabold text-navy-900 text-sm tracking-wide">${cfg.outletName}</div>
+          <div class="text-[10px] text-slate-600 font-medium">Fresh Every Wear. • Higienis 1 Mesin = 1 Pelanggan</div>
+          <div class="text-[10px] text-slate-400">${cfg.outletAddress} • WA: ${cfg.outletPhone}</div>
+          <div class="h-6 w-48 mx-auto barcode-bars rounded opacity-90 mt-1.5"></div>
+          <div class="font-mono text-[11px] font-extrabold text-navy-900 tracking-wider">${order.code}</div>
+        </div>
+
+        <div class="space-y-1 text-[11px] pt-0.5">
+          <div class="flex justify-between"><span class="text-slate-500">Waktu Masuk:</span><strong>${order.time}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Estimasi Selesai:</span><strong class="text-navy-900">${estDone}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Pelanggan:</span><strong>${order.customer} (${order.phone})</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Mesin Khusus:</span><strong>Stack ${order.stack} (Dedicated)</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Pengantaran:</span><strong class="text-right max-w-[190px] truncate">${order.address}</strong></div>
+          ${order.specialNote ? `<div class="flex justify-between"><span class="text-slate-500">Catatan:</span><strong class="text-right text-amber-800 max-w-[190px]">${order.specialNote}</strong></div>` : ''}
+          <div class="flex justify-between"><span class="text-slate-500">Progres Cucian:</span><strong class="text-brandBlue-700">${stInfo.header}</strong></div>
+        </div>
+
+        <div class="border-t border-b border-dashed border-slate-300 py-2 space-y-1.5 text-[11px]">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Rincian Layanan &amp; Timbangan</div>
+          ${order.items.map((it) => `
+            <div class="flex justify-between">
+              <span>${it.name} <span class="text-slate-500">(${it.qty} ${it.unit})</span></span>
+              <strong class="num-align">${fmtRp(it.price * it.qty)}</strong>
+            </div>
+          `).join('')}
+          <div class="flex justify-between text-slate-600 pt-0.5">
+            <span>Ongkir / Antar-Jemput</span>
+            <strong class="num-align">${fmtRp(order.shippingFee || 0)}</strong>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs font-extrabold text-navy-900">
+            <span>TOTAL TAGIHAN</span>
+            <span class="text-sm num-align">${fmtRp(order.total)}</span>
+          </div>
+          <div class="flex justify-between items-center text-[11px]">
+            <span class="text-slate-500">Metode: <strong>${order.payMethod}</strong></span>
+            <span class="px-2 py-0.5 rounded font-bold text-[10px] ${order.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${order.paid ? 'LUNAS TERVERIFIKASI' : 'MENUNGGU PEMBAYARAN'}
+            </span>
+          </div>
+        </div>
+
+        ${member ? `
+          <div class="rounded-lg bg-blue-50/70 border border-blue-200/80 p-2 text-[10px] text-navy-900 flex items-center justify-between">
+            <span>Member <strong>${member.tier || 'Silver'}</strong> • Kuota: <strong>${fmtKg(member.quotaKg || 0)}</strong></span>
+            <span>Stamp: <strong>${member.stampCount || 0}/6</strong></span>
+          </div>
+        ` : ''}
+
+        <div class="border-t border-dashed border-slate-300 pt-2 text-center space-y-1 text-[10px] text-slate-600 leading-snug">
+          <div>${cfg.receiptGuarantee}</div>
+        </div>
+      `;
+
+      const waBox = document.getElementById('modalWaHistoryBox');
+      if (!order.waHistory || order.waHistory.length === 0) {
+        waBox.innerHTML = `<div class="text-emerald-900/80">Klik <strong>Kirim Struk WA</strong> untuk mengirimkan bukti transaksi &amp; garansi layanan ke WhatsApp pelanggan.</div>`;
+      } else {
+        waBox.innerHTML = `
+          <div class="font-bold text-emerald-900">Riwayat Pengiriman WA (${order.waHistory.length}):</div>
+          ${order.waHistory.slice(0, 3).map((w) => `<div>• [${w.time}] ${w.stageTitle} (${w.mode})</div>`).join('')}
+        `;
+      }
+
+      document.getElementById('modalSendFullReceiptWaBtn').onclick = () => {
+        sendDigitalReceiptWhatsApp(order);
+        openNotaModal(order.code, false);
+      };
+
+      document.getElementById('modalSendWaNowBtn').onclick = () => {
+        dispatchStageWhatsApp(order, order.stage, false);
+        openNotaModal(order.code, false);
+      };
+
+      document.getElementById('notaReceiptModal').classList.remove('hidden');
+
+      if (autoPrint) {
+        setTimeout(() => window.print(), 250);
+      }
+    }
+
+    let cameraStreamRef = null;
+    let cameraScanTimerRef = null;
+
+    function fmtRp(n) {
+      return 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function fmtKg(kg) {
+      return Number(kg || 0).toFixed(1).replace('.', ',') + ' kg';
+    }
+
+    function showBanner(msg, isError = false) {
+      const box = document.getElementById('appBanner');
+      const txt = document.getElementById('appBannerText');
+      txt.textContent = msg;
+      box.className = `rounded-2xl px-4 py-3 text-xs font-semibold shadow-md flex items-center justify-between gap-3 ${
+        isError ? 'bg-rose-700 text-white border border-rose-500' : 'bg-navy-900 text-white border border-blue-400/30'
+      }`;
+      box.classList.remove('hidden');
+      clearTimeout(showBanner._t);
+      showBanner._t = setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+
+    function hideBanner() {
+      document.getElementById('appBanner').classList.add('hidden');
+    }
+
+    function selectMainTab(tab) {
+      if (appState.activeTab === 'tracker' && tab !== 'tracker') {
+        stopCameraBarcodeScanner();
+      }
+      appState.activeTab = tab;
+
+      ['pos', 'tracker', 'members', 'settings'].forEach((t) => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`navTab-${t}`);
+        if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          if (t === tab) {
+            btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brandBlue-600 text-white shadow-sm shrink-0 transition cursor-pointer';
+          } else {
+            btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-100 hover:bg-navy-900/70 shrink-0 transition cursor-pointer';
+          }
+        }
+      });
+
+      if (tab === 'tracker') {
+        renderTrackerView();
+      } else if (tab === 'members') {
+        renderMembersView();
+      } else if (tab === 'settings') {
+        renderPosSettingsView();
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: KASIR & POS LOGIC
+    // =========================================================================
+    function fillSampleCustomer(type) {
+      if (type === 'kos') {
+        document.getElementById('posCustomerName').value = 'Nadia Kusuma / Kos Asri';
+        document.getElementById('posCustomerPhone').value = '0812-8840-2219';
+        document.getElementById('posDeliveryZone').value = 'zone1';
+        document.getElementById('posDeliveryAddress').value = 'Kos Asri Jl. Kukusan Raya No. 19 (Rute Pagi 08:30)';
+      } else {
+        document.getElementById('posCustomerName').value = 'Hendra Wijaya (Keluarga)';
+        document.getElementById('posCustomerPhone').value = '0813-9901-5530';
+        document.getElementById('posDeliveryZone').value = 'zone2';
+        document.getElementById('posDeliveryAddress').value = 'Jl. Raya Sawangan Blok B4 (Rute Sore 16:00)';
+      }
+      handleCustomerPhoneLookup();
+      recalcPosNote();
+      showBanner(`Data contoh ${type === 'kos' ? 'Kos' : 'Keluarga'} dimuat.`);
+    }
+
+    function renderLoyaltyWidgets() {
+      document.getElementById('activeQuotaKgDisplay').textContent = fmtKg(appState.quotaKg);
+      document.getElementById('stampCountLabel').textContent = `${appState.stampCount} / 6 Stamp`;
+      document.getElementById('stampAccumulationLabel').textContent = `Akumulasi: ${appState.stampAccumKg} kg`;
+
+      const bar = document.getElementById('stampSegmentsBar');
+      let html = '';
+      for (let i = 1; i <= 6; i++) {
+        const filled = i <= appState.stampCount;
+        html += `<div class="h-1.5 rounded-full ${filled ? 'bg-brandBlue-600' : 'bg-slate-200'}"></div>`;
+      }
+      bar.innerHTML = html;
+    }
+
+    function buyQuotaPackage(kg, price) {
+      appState.quotaKg = Number((appState.quotaKg + kg).toFixed(1));
+      appState.cart.push({
+        id: `quota_${kg}`,
+        name: `Paket Kuota ${kg} Kg`,
+        price,
+        qty: 1,
+        unit: 'paket',
+        isWeight: false,
+        varCost: Math.round(kg * 2200)
+      });
+      renderLoyaltyWidgets();
+      recalcPosNote();
+      showBanner(`Paket Kuota ${kg} Kg (${fmtRp(price)}) ditambahkan ke nota.`);
+    }
+
+    function toggleLoyaltyFree3Kg() {
+      const checked = document.getElementById('chkClaimFree3Kg').checked;
+      const idx = appState.cart.findIndex((c) => c.id === 'free_3kg_loyalty');
+      if (checked && idx === -1) {
+        appState.cart.push({
+          id: 'free_3kg_loyalty',
+          name: 'Bonus Loyalty Stamp (Gratis 3 Kg Reguler)',
+          price: 0,
+          qty: 3.0,
+          unit: 'kg',
+          isWeight: false,
+          varCost: 6600
+        });
+        appState.stampCount = Math.max(0, appState.stampCount - 6);
+        renderLoyaltyWidgets();
+      } else if (!checked && idx !== -1) {
+        appState.cart.splice(idx, 1);
+      }
+      recalcPosNote();
+    }
+
+    function setServiceFilter(cat) {
+      appState.serviceFilter = cat;
+      ['all', 'kilo_self', 'satuan'].forEach((c) => {
+        const b = document.getElementById(`filterSvc-${c}`);
+        if (c === cat) {
+          b.className = 'px-2.5 py-1 rounded-lg bg-navy-800 text-white cursor-pointer';
+        } else {
+          b.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-navy-900 cursor-pointer';
+        }
+      });
+      renderPosServiceCards();
+    }
+
+    function renderPosServiceCards() {
+      const grid = document.getElementById('posServiceCardsGrid');
+      const list = appState.serviceFilter === 'all'
+        ? POS_SERVICES
+        : POS_SERVICES.filter((s) => s.cat === appState.serviceFilter);
+
+      grid.innerHTML = list.map((s) => `
+        <button type="button" onclick="addServiceToPosCart('${s.id}')"
+          class="text-left p-3.5 rounded-xl border border-slate-200/90 hover:border-brandBlue-500 hover:bg-blue-50/30 transition cursor-pointer flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-bold text-navy-900 leading-snug">${s.name}</span>
+            <span class="text-xs font-extrabold text-brandBlue-700 shrink-0">${fmtRp(s.price)}<span class="font-semibold text-[10px] text-slate-500">/${s.unit}</span></span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>${s.sub}</span>
+            <span class="font-bold text-slate-700">+ Tambah</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function addServiceToPosCart(serviceId) {
+      const srv = POS_SERVICES.find((s) => s.id === serviceId);
+      if (!srv) return;
+      const minQty = srv.id === 'express_3h' ? 3.0 : (srv.isWeight ? 3.0 : 1);
+      const found = appState.cart.find((item) => item.id === srv.id);
+      if (found) {
+        found.qty = Number((found.qty + (srv.isWeight ? 1.0 : 1)).toFixed(1));
+        found.varCost = srv.isWeight ? Math.round(found.qty * srv.varPerKg) : found.qty * srv.varFlat;
+      } else {
+        appState.cart.push({
+          id: srv.id,
+          name: srv.name,
+          price: srv.price,
+          qty: minQty,
+          unit: srv.unit,
+          isWeight: srv.isWeight,
+          varCost: srv.isWeight ? Math.round(minQty * srv.varPerKg) : srv.varFlat
+        });
+      }
+      recalcPosNote();
+      showBanner(`${srv.name} ditambahkan ke nota aktif.`);
+    }
+
+    function adjustCartQty(idx, delta) {
+      const item = appState.cart[idx];
+      if (!item) return;
+      const step = item.isWeight ? 0.5 : 1;
+      const nextQty = Number((item.qty + delta * step).toFixed(1));
+      if (item.id === 'express_3h' && nextQty > 0 && nextQty < 3.0) {
+        showBanner('Minimal order layanan Express 3 Jam adalah 3,0 kg.', true);
+        return;
+      }
+      if (nextQty <= 0) {
+        appState.cart.splice(idx, 1);
+      } else {
+        item.qty = nextQty;
+        const srv = POS_SERVICES.find((s) => s.id === item.id);
+        if (srv) {
+          item.varCost = srv.isWeight ? Math.round(item.qty * srv.varPerKg) : item.qty * srv.varFlat;
+        }
+      }
+      recalcPosNote();
+    }
+
+    function removePosCartItem(idx) {
+      appState.cart.splice(idx, 1);
+      recalcPosNote();
+    }
+
+    function clearPosCart() {
+      appState.cart = [];
+      recalcPosNote();
+    }
+
+    function renderStackSelector() {
+      const grid = document.getElementById('stackSelectorGrid');
+      grid.innerHTML = STACK_UNITS.map((st) => {
+        const selected = appState.selectedStack === st.num;
+        const activeWashOrder = appState.orders.find((o) => o.stack === st.num && o.stage === 3);
+        const isBusy = Boolean(activeWashOrder);
+        return `
+          <button type="button" onclick="selectStack(${st.num})"
+            title="${isBusy ? `Sedang mencuci: ${activeWashOrder.code} (${activeWashOrder.customer})` : 'Unit mesin tersedia'}"
+            class="p-2 rounded-xl border text-center transition cursor-pointer ${
+              selected
+                ? 'bg-navy-800 text-white border-navy-800 shadow-xs'
+                : isBusy
+                  ? 'bg-amber-50/90 text-amber-950 border-amber-300 hover:border-amber-500'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brandBlue-500'
+            }">
+            <div class="text-xs font-extrabold">Stack ${st.num}</div>
+            <div class="text-[10px] ${selected ? 'text-blue-200' : isBusy ? 'text-amber-700 font-bold' : 'text-slate-400'} font-medium">
+              ${isBusy ? 'Dipakai' : st.tag}
+            </div>
+            <div class="w-1.5 h-1.5 rounded-full mx-auto mt-1 ${isBusy ? 'bg-amber-500' : 'bg-emerald-500'}"></div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectStack(num) {
+      appState.selectedStack = num;
+      renderStackSelector();
+    }
+
+    function setPosPayMethod(method) {
+      appState.payMethod = method;
+      Object.keys(PAYMENT_OPTIONS).forEach((m) => {
+        const btn = document.getElementById(`payBtn-${m}`);
+        if (!btn) return;
+        if (m === method) {
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-brandBlue-500 bg-brandBlue-50/70 text-navy-900 transition cursor-pointer';
+        } else {
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:border-slate-300 transition cursor-pointer';
+        }
+      });
+
+      const opt = PAYMENT_OPTIONS[method];
+      document.getElementById('posChannelLabel').textContent = opt.label;
+      document.getElementById('posChannelSelect').innerHTML = opt.channels
+        .map((c) => `<option value="${c}">${c}</option>`)
+        .join('');
+      document.getElementById('cashCalculatorBox').classList.toggle('hidden', method !== 'Tunai');
+      recalcCashChange();
+      updatePaidBadge();
+    }
+
+    function getCurrentPosGrandTotal() {
+      const useQuota = document.getElementById('chkUseQuota').checked;
+      let totalWeightKg = 0;
+      let subtotal = 0;
+      appState.cart.forEach((item) => {
+        if (item.unit === 'kg') totalWeightKg += item.qty;
+        const isQuotaCut = useQuota && item.unit === 'kg' && item.id !== 'free_3kg_loyalty';
+        if (!isQuotaCut) subtotal += item.price * item.qty;
+      });
+      const zone = document.getElementById('posDeliveryZone').value;
+      const cfg = appState.posSettings;
+      let shipping = 0;
+      if (appState.cart.length > 0) {
+        if (zone === 'zone1') shipping = totalWeightKg >= cfg.zone1FreeKg ? 0 : cfg.zone1Fee;
+        else if (zone === 'zone2') shipping = totalWeightKg >= cfg.zone2FreeKg ? 0 : cfg.zone2Fee;
+      }
+      return subtotal + shipping;
+    }
+
+    function setExactCashAmount() {
+      const total = getCurrentPosGrandTotal();
+      document.getElementById('posCashReceivedInput').value = total;
+      recalcCashChange();
+    }
+
+    function addQuickCashNote(amount) {
+      const input = document.getElementById('posCashReceivedInput');
+      const current = Number(input.value) || 0;
+      input.value = current + amount;
+      recalcCashChange();
+    }
+
+    function recalcCashChange() {
+      if (appState.payMethod !== 'Tunai') return;
+      const total = getCurrentPosGrandTotal();
+      const received = Number(document.getElementById('posCashReceivedInput').value) || 0;
+      const changeEl = document.getElementById('posCashChangeDisplay');
+      if (received === 0) {
+        changeEl.textContent = 'Rp0';
+        changeEl.className = 'text-slate-600 font-extrabold num-align';
+        return;
+      }
+      const diff = received - total;
+      if (diff >= 0) {
+        changeEl.textContent = fmtRp(diff);
+        changeEl.className = 'text-emerald-700 font-extrabold num-align';
+        document.getElementById('chkPaymentConfirmed').checked = true;
+        updatePaidBadge();
+      } else {
+        changeEl.textContent = `Kurang ${fmtRp(Math.abs(diff))}`;
+        changeEl.className = 'text-rose-600 font-extrabold num-align';
+      }
+    }
+
+    function openPaymentInstructionPreview() {
+      const opt = PAYMENT_OPTIONS[appState.payMethod];
+      const ch = document.getElementById('posChannelSelect').value;
+      showBanner(`${ch} — ${opt.instruction}`);
+    }
+
+    function updatePaidBadge() {
+      const paid = document.getElementById('chkPaymentConfirmed').checked;
+      const badge = document.getElementById('posPaidStatusBadge');
+      if (!badge) return;
+      if (paid) {
+        badge.textContent = 'Lunas Terverifikasi';
+        badge.className = 'px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold';
+      } else {
+        badge.textContent = 'Menunggu Pembayaran';
+        badge.className = 'px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold';
+      }
+    }
+
+    function openNotaModal(code) {
+      const order = appState.orders.find((o) => o.code === code);
+      if (!order) return;
+      const lang = TRACKER_LANGUAGES[appState.trackerLang] || TRACKER_LANGUAGES.id_pro;
+      const stInfo = lang.stages[order.stage] || lang.stages[1];
+
+      document.getElementById('modalNotaTitle').textContent = `Nota ${order.code} — ${order.customer}`;
+      document.getElementById('printReceiptZone').innerHTML = `
+        <div class="text-center border-b border-dashed border-slate-300 pb-2.5 space-y-1">
+          <div class="font-extrabold text-navy-900 text-sm tracking-wide">FRESHLY LAUNDRY</div>
+          <div class="text-[10px] text-slate-500 italic">Fresh Every Wear. • 1 Mesin = 1 Pelanggan</div>
+          <div class="h-6 w-44 mx-auto barcode-bars rounded opacity-85 mt-1"></div>
+          <div class="font-mono text-[11px] font-bold text-navy-900">${order.code}</div>
+        </div>
+        <div class="space-y-1 text-[11px] pt-1">
+          <div class="flex justify-between"><span class="text-slate-500">Waktu Masuk:</span><strong>${order.time}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Pelanggan:</span><strong>${order.customer} (${order.phone})</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Unit Mesin:</span><strong>Stack ${order.stack}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Status Saat Ini:</span><strong class="text-brandBlue-700">${stInfo.header}</strong></div>
+        </div>
+        <div class="border-t border-b border-dashed border-slate-300 py-2 space-y-1 text-[11px]">
+          ${order.items.map((it) => `
+            <div class="flex justify-between">
+              <span>${it.name} (${it.qty} ${it.unit})</span>
+              <strong>${fmtRp(it.price * it.qty)}</strong>
+            </div>
+          `).join('')}
+          <div class="flex justify-between text-slate-600">
+            <span>Ongkir / Antar-Jemput</span>
+            <strong>${fmtRp(order.shippingFee || 0)}</strong>
+          </div>
+        </div>
+        <div class="flex justify-between items-center text-xs font-extrabold text-navy-900 pt-0.5">
+          <span>TOTAL (${order.payMethod} • ${order.paid ? 'LUNAS' : 'BELUM LUNAS'})</span>
+          <span>${fmtRp(order.total)}</span>
+        </div>
+      `;
+
+      const waBox = document.getElementById('modalWaHistoryBox');
+      if (!order.waHistory || order.waHistory.length === 0) {
+        waBox.innerHTML = `<div class="text-emerald-900/80">Belum ada riwayat log WA pada nota ini. Klik <strong>Kirim WA Tahap Ini</strong> untuk membuka WhatsApp pelanggan.</div>`;
+      } else {
+        waBox.innerHTML = `
+          <div class="font-bold text-emerald-900">Log Notifikasi WA Terakhir (${order.waHistory.length}):</div>
+          ${order.waHistory.slice(0, 3).map((w) => `<div>• [${w.time}] ${w.stageTitle} (${w.mode})</div>`).join('')}
+        `;
+      }
+
+      document.getElementById('modalSendWaNowBtn').onclick = () => {
+        dispatchStageWhatsApp(order, order.stage, false);
+        openNotaModal(order.code);
+      };
+
+      document.getElementById('notaReceiptModal').classList.remove('hidden');
+    }
+
+    function closeNotaModal() {
+      document.getElementById('notaReceiptModal').classList.add('hidden');
+    }
+
+    function recalcPosNote() {
+      document.getElementById('activeInvoiceCodeDisplay').textContent = `FL-20261203-${appState.nextNoteSeq}`;
+      const container = document.getElementById('posCartItemsContainer');
+      const useQuota = document.getElementById('chkUseQuota').checked;
+
+      let totalWeightKg = 0;
+      let subtotal = 0;
+
+      if (appState.cart.length === 0) {
+        container.innerHTML = `<div class="rounded-xl border border-dashed border-slate-200 py-4 text-center text-xs text-slate-400">Belum ada layanan di nota aktif.</div>`;
+      } else {
+        container.innerHTML = appState.cart.map((item, idx) => {
+          if (item.unit === 'kg') totalWeightKg += item.qty;
+          const isQuotaCut = useQuota && item.unit === 'kg' && item.id !== 'free_3kg_loyalty';
+          const linePrice = isQuotaCut ? 0 : item.price * item.qty;
+          subtotal += linePrice;
+
+          return `
+            <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-navy-900">${item.name}</div>
+                <div class="text-[11px] text-slate-500">
+                  ${isQuotaCut ? 'Potong Paket Kuota (Rp0)' : `${fmtRp(item.price)} / ${item.unit} • ${fmtRp(linePrice)}`}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:bg-slate-100 cursor-pointer">-</button>
+                <span class="text-xs font-extrabold text-navy-900 min-w-[46px] text-center">${item.qty} ${item.unit}</span>
+                <button type="button" onclick="adjustCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:bg-slate-100 cursor-pointer">+</button>
+                <button type="button" onclick="removePosCartItem(${idx})" class="text-xs font-bold text-slate-400 hover:text-rose-600 px-1 cursor-pointer">×</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const zone = document.getElementById('posDeliveryZone').value;
+      const cfg = appState.posSettings;
+      let shipping = 0;
+      if (appState.cart.length > 0) {
+        if (zone === 'zone1') shipping = totalWeightKg >= cfg.zone1FreeKg ? 0 : cfg.zone1Fee;
+        else if (zone === 'zone2') shipping = totalWeightKg >= cfg.zone2FreeKg ? 0 : cfg.zone2Fee;
+      }
+
+      const grandTotal = subtotal + shipping;
+      document.getElementById('posTotalWeightText').textContent = fmtKg(totalWeightKg);
+      document.getElementById('posSubtotalText').textContent = fmtRp(subtotal);
+      document.getElementById('posShippingText').textContent = shipping === 0 ? 'Rp0' : fmtRp(shipping);
+      document.getElementById('posGrandTotalText').textContent = fmtRp(grandTotal);
+      recalcCashChange();
+    }
+
+    function createNoteAndSendToTracker() {
+      if (appState.cart.length === 0) {
+        showBanner('Tambahkan minimal satu layanan pada nota aktif terlebih dahulu.', true);
+        return;
+      }
+
+      const customer = (document.getElementById('posCustomerName').value || '').trim() || 'Pelanggan Kios';
+      const phone = (document.getElementById('posCustomerPhone').value || '').trim() || '0812-0000-0000';
+      const phoneKey = normalizePhoneKey(phone);
+      const useQuota = document.getElementById('chkUseQuota').checked;
+      const paid = document.getElementById('chkPaymentConfirmed').checked;
+      const zone = document.getElementById('posDeliveryZone').value;
+      const addrInput = (document.getElementById('posDeliveryAddress').value || '').trim();
+      const specialNote = (document.getElementById('posOrderSpecialNotes')?.value || '').trim();
+
+      let totalWeightKg = 0;
+      let subtotal = 0;
+      let varCost = 0;
+
+      appState.cart.forEach((item) => {
+        if (item.unit === 'kg') totalWeightKg += item.qty;
+        varCost += item.varCost || 0;
+        const isQuotaCut = useQuota && item.unit === 'kg' && item.id !== 'free_3kg_loyalty';
+        if (!isQuotaCut) subtotal += item.price * item.qty;
+      });
+
+      if (totalWeightKg === 0) totalWeightKg = 3.0;
+
+      if (useQuota) {
+        const deduct = Math.min(appState.quotaKg, totalWeightKg);
+        appState.quotaKg = Number((appState.quotaKg - deduct).toFixed(1));
+      }
+
+      appState.stampAccumKg += Math.round(totalWeightKg);
+      appState.stampCount = Math.min(6, Math.floor((appState.stampAccumKg % 60) / 10));
+
+      if (phoneKey.length >= 8) {
+        const existingTier = appState.customers[phoneKey]?.tier || (totalWeightKg >= 10 ? 'VIP Mitra Kos' : 'Silver Ritel');
+        appState.customers[phoneKey] = {
+          name: customer,
+          phone,
+          tier: existingTier,
+          quotaKg: appState.quotaKg,
+          stampCount: appState.stampCount,
+          stampAccumKg: appState.stampAccumKg
+        };
+        renderCustomerSuggestions();
+      }
+      renderLoyaltyWidgets();
+
+      const cfg = appState.posSettings;
+      let shippingFee = 0;
+      let routeNote = 'Ambil sendiri di kios';
+      if (zone === 'zone1') {
+        shippingFee = totalWeightKg >= cfg.zone1FreeKg ? 0 : cfg.zone1Fee;
+        routeNote = addrInput || 'Zona 1 (<2 km) Antar-Jemput';
+      } else if (zone === 'zone2') {
+        shippingFee = totalWeightKg >= cfg.zone2FreeKg ? 0 : cfg.zone2Fee;
+        routeNote = addrInput || 'Zona 2 (2–4 km) Antar-Jemput';
+      } else if (addrInput) {
+        routeNote = addrInput;
+      }
+
+      const code = `FL-20261203-${appState.nextNoteSeq++}`;
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+      const summaryText = appState.cart.map((c) => `${c.name} (${c.qty}${c.unit === 'pasang' ? ' psg' : ' ' + c.unit})`).join(', ');
+      const itemsSnapshot = appState.cart.map((c) => ({ name: c.name, qty: c.qty, unit: c.unit, price: c.price }));
+
+      const newOrder = {
+        code,
+        time,
+        estimatedDone: estimateCompletionLabel(itemsSnapshot),
+        customer,
+        phone,
+        stack: appState.selectedStack,
+        stage: 2,
+        weightKg: totalWeightKg,
+        address: routeNote,
+        specialNote,
+        serviceSummary: summaryText,
+        items: itemsSnapshot,
+        shippingFee,
+        total: subtotal + shippingFee,
+        varCost,
+        payMethod: appState.payMethod,
+        paid,
+        waHistory: []
+      };
+
+      const autoOpenModal = document.getElementById('chkAutoOpenReceiptModal')?.checked;
+      const autoSendWa = document.getElementById('chkAutoOpenWaReceipt')?.checked;
+
+      appState.orders.unshift(newOrder);
+      document.getElementById('posCustomerName').value = '';
+      document.getElementById('posCustomerPhone').value = '';
+      document.getElementById('posDeliveryAddress').value = '';
+      if (document.getElementById('posOrderSpecialNotes')) document.getElementById('posOrderSpecialNotes').value = '';
+      document.getElementById('posCashReceivedInput').value = '';
+      document.getElementById('memberLookupBadge').classList.add('hidden');
+      document.getElementById('chkPaymentConfirmed').checked = false;
+      updatePaidBadge();
+      appState.cart = [];
+      recalcPosNote();
+      renderStackSelector();
+      saveAppState();
+
+      dispatchStageWhatsApp(newOrder, newOrder.stage, true);
+      selectMainTab('tracker');
+
+      if (autoSendWa) {
+        sendDigitalReceiptWhatsApp(newOrder);
+      }
+      if (autoOpenModal) {
+        openNotaModal(newOrder.code, false);
+      }
+
+      showBanner(`Nota ${code} dibuat! Struk digital siap cetak & diteruskan ke WhatsApp pelanggan.`);
+    }
+
+    // =========================================================================
+    // TAB 2: ORDER TRACKER, BARCODE SCANNER & AUTOMATIC WA DISPATCH
+    // =========================================================================
+    function composeStageWaMessage(order, stageNum) {
+      const lang = TRACKER_LANGUAGES[appState.trackerLang] || TRACKER_LANGUAGES.id_pro;
+      const stInfo = lang.stages[stageNum] || lang.stages[1];
+      return [
+        '*FRESHLY LAUNDRY* (_Fresh Every Wear._)',
+        `Nota: *${order.code}* | Mesin: *Stack ${order.stack}*`,
+        `Pelanggan: *${order.customer}*`,
+        `Status: *${stInfo.header}*`,
+        `${stInfo.msg}`,
+        `Layanan: ${order.serviceSummary} (${fmtKg(order.weightKg)})`,
+        `Total: *${fmtRp(order.total)}* (${order.payMethod} • ${order.paid ? 'Lunas' : 'Menunggu Pembayaran'})`
+      ].join('\n');
+    }
+
+    function dispatchStageWhatsApp(order, stageNum, automatic = true) {
+      if (!order) return;
+      const autoEnabled = document.getElementById('chkAutoWaOnStageChange').checked;
+      if (automatic && !autoEnabled) return;
+
+      const lang = TRACKER_LANGUAGES[appState.trackerLang] || TRACKER_LANGUAGES.id_pro;
+      const stInfo = lang.stages[stageNum] || lang.stages[1];
+      const now = new Date();
+      const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const message = composeStageWaMessage(order, stageNum);
+
+      appState.waSentCount += 1;
+      const entry = {
+        time: stamp,
+        code: order.code,
+        customer: order.customer,
+        phone: order.phone,
+        stageTitle: stInfo.header,
+        mode: automatic ? 'AUTO-WA' : 'MANUAL-WA',
+        message
+      };
+
+      order.waHistory.unshift(entry);
+      appState.waLogs.unshift(entry);
+      if (appState.waLogs.length > 30) appState.waLogs.pop();
+
+      const webhookUrl = (document.getElementById('waWebhookUrlInput').value || '').trim();
+      if (webhookUrl) {
+        fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            brand: 'Freshly Laundry',
+            orderCode: order.code,
+            customerName: order.customer,
+            customerPhone: order.phone,
+            stack: order.stack,
+            stage: stageNum,
+            stageLabel: stInfo.header,
+            message
+          })
+        }).catch(() => {});
+      }
+
+      renderWaDispatchLog();
+      saveAppState();
+
+      if (!automatic) {
+        const cleanPhone = String(order.phone || '').replace(/\D/g, '');
+        const waPhone = cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone;
+        if (waPhone) {
+          window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+        }
+      }
+    }
+
+    function toggleAutoWaSetting() {
+      const enabled = document.getElementById('chkAutoWaOnStageChange').checked;
+      showBanner(enabled ? 'Notifikasi WA otomatis tiap perubahan tahap aktif.' : 'Notifikasi WA otomatis dimatikan.');
+    }
+
+    function renderWaDispatchLog() {
+      document.getElementById('waDispatchCountBadge').textContent = `${appState.waSentCount} Terkirim`;
+      const listEl = document.getElementById('waDispatchLogList');
+      if (appState.waLogs.length === 0) {
+        listEl.innerHTML = `<div class="text-slate-500 italic">Setiap perpindahan tahap (via scanner atau tombol tahap) otomatis menyusun &amp; mengirim notifikasi WA ke nomor pelanggan.</div>`;
+        return;
+      }
+      listEl.innerHTML = appState.waLogs.slice(0, 4).map((l) => `
+        <div class="flex flex-wrap items-center justify-between gap-1 bg-white/85 px-2.5 py-1.5 rounded-lg border border-emerald-200/70">
+          <span><strong>[${l.time}]</strong> <strong>${l.code}</strong> (${l.customer} • ${l.phone}) → <strong>${l.stageTitle}</strong></span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold">${l.mode}</span>
+        </div>
+      `).join('');
+    }
+
+    function changeTrackerLanguage() {
+      const selector = document.getElementById('trackerLangSelector');
+      if (selector) {
+        appState.trackerLang = selector.value;
+      }
+      const lang = TRACKER_LANGUAGES[appState.trackerLang] || TRACKER_LANGUAGES.id_pro;
+      const subnoteEl = document.getElementById('trackerLangSubnote');
+      const previewEl = document.getElementById('trackerMessagePreview');
+      if (subnoteEl) subnoteEl.textContent = lang.subnote;
+      const sample = lang.stages[3];
+      if (previewEl) previewEl.textContent = `"${sample.header}: ${sample.msg}"`;
+      renderTrackerView();
+    }
+
+    function renderScannerQuickChips() {
+      const box = document.getElementById('scannerQuickChips');
+      box.innerHTML = appState.orders.slice(0, 3).map((o) => `
+        <button type="button" onclick="quickScanCode('${o.code}')"
+          class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-brandBlue-700 text-[11px] font-bold text-slate-700 transition cursor-pointer">
+          ${o.code}
+        </button>
+      `).join('');
+    }
+
+    function quickScanCode(code) {
+      document.getElementById('scannerCodeInput').value = code;
+      runBarcodeScanProcess();
+    }
+
+    function runBarcodeScanProcess() {
+      const input = document.getElementById('scannerCodeInput');
+      const rawCode = input.value.trim().toUpperCase();
+      if (!rawCode) {
+        showBanner('Masukkan atau pindai kode barcode/QR nota terlebih dahulu.', true);
+        return;
+      }
+
+      const order = appState.orders.find((o) => o.code.toUpperCase() === rawCode);
+      if (!order) {
+        document.getElementById('scannerStatusText').innerHTML =
+          `<span class="text-rose-600 font-bold">Status Scanner: Kode "${rawCode}" tidak ditemukan.</span>`;
+        showBanner(`Kode nota ${rawCode} tidak ditemukan.`, true);
+        return;
+      }
+
+      const autoNext = document.getElementById('chkScannerAutoAdvance').checked;
+      if (autoNext && order.stage < 7) {
+        order.stage += 1;
+      }
+
+      dispatchStageWhatsApp(order, order.stage, true);
+      const lang = TRACKER_LANGUAGES[appState.trackerLang] || TRACKER_LANGUAGES.id_pro;
+      const stInfo = lang.stages[order.stage];
+
+      document.getElementById('scannerStatusText').innerHTML =
+        `<span class="text-emerald-700 font-bold">Scan Berhasil: ${order.code} (${order.customer}) → ${stInfo.header} • WA terkirim ke ${order.phone}</span>`;
+      input.value = '';
+      renderTrackerView();
+    }
+
+    async function toggleCameraBarcodeScanner() {
+      const panel = document.getElementById('cameraScannerPanel');
+      if (!panel.classList.contains('hidden')) {
+        stopCameraBarcodeScanner();
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      const statusEl = document.getElementById('cameraScannerStatus');
+      const videoEl = document.getElementById('barcodeVideoPreview');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'Kamera browser tidak tersedia pada perangkat ini. Gunakan input barcode/QR atau klik chip kode nota.';
+        return;
+      }
+
+      try {
+        cameraStreamRef = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        videoEl.srcObject = cameraStreamRef;
+        await videoEl.play();
+        statusEl.textContent = 'Kamera aktif. Arahkan barcode atau QR kode nota ke bingkai...';
+
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'data_matrix'] });
+          cameraScanTimerRef = setInterval(async () => {
+            if (!videoEl || videoEl.readyState < 2) return;
+            try {
+              const codes = await detector.detect(videoEl);
+              if (codes && codes.length > 0) {
+                const detectedValue = String(codes[0].rawValue || '').trim();
+                if (detectedValue) {
+                  document.getElementById('scannerCodeInput').value = detectedValue;
+                  stopCameraBarcodeScanner();
+                  runBarcodeScanProcess();
+                }
+              }
+            } catch (_) {}
+          }, 450);
+        } else {
+          statusEl.textContent = 'Kamera aktif. BarcodeDetector tidak didukung browser ini—ketik/scan kode nota ke kolom input di atas.';
+        }
+      } catch (err) {
+        statusEl.textContent = 'Izin kamera tidak diberikan atau kamera sedang digunakan. Anda tetap dapat memindai/mengetik kode nota secara langsung.';
+      }
+    }
+
+    function stopCameraBarcodeScanner() {
+      if (cameraScanTimerRef) {
+        clearInterval(cameraScanTimerRef);
+        cameraScanTimerRef = null;
+      }
+      if (cameraStreamRef) {
+        cameraStreamRef.getTracks().forEach((tr) => tr.stop());
+        cameraStreamRef = null;
+      }
+      const videoEl = document.getElementById('barcodeVideoPreview');
+      if (videoEl) videoEl.srcObject = null;
+      document.getElementById('cameraScannerPanel').classList.add('hidden');
+    }
+
+    function moveOrderStage(code, delta) {
+      const order = appState.orders.find((o) => o.code === code);
+      if (!order) return;
+      const nextStage = order.stage + delta;
+      if (nextStage < 1 || nextStage > 7) return;
+      order.stage = nextStage;
+      saveAppState();
+      renderStackSelector();
+      dispatchStageWhatsApp(order, nextStage, true);
+      renderTrackerView();
+    }
+
+    function initStageFilterOptions() {
+      const sel = document.getElementById('trackerStageFilter');
+      if (sel.options.length > 1) return;
+      STAGE_LABELS_SHORT.forEach((st) => {
+        const opt = document.createElement('option');
+        opt.value = String(st.id);
+        opt.textContent = `${st.title}: ${st.sub}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderTrackerView() {
+      initStageFilterOptions();
+      renderScannerQuickChips();
+      renderWaDispatchLog();
+
+      // 7-Stage Count Strip
+      const summaryGrid = document.getElementById('sevenStageSummaryGrid');
+      summaryGrid.innerHTML = STAGE_LABELS_SHORT.map((st) => {
+        const count = appState.orders.filter((o) => o.stage === st.id).length;
+        return `
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-extrabold text-navy-900">${st.title}</div>
+              <div class="text-[10px] text-slate-500 leading-tight">${st.sub}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-xs font-extrabold text-navy-900">${count}</span>
+          </div>
+        `;
+      }).join('');
+
+      const q = (document.getElementById('trackerSearchInput').value || '').trim().toLowerCase();
+      const stageFilter = document.getElementById('trackerStageFilter').value;
+      const lang = TRACKER_LANGUAGES[appState.trackerLang] || TRACKER_LANGUAGES.id_pro;
+
+      const filtered = appState.orders.filter((o) => {
+        const matchStage = stageFilter === 'all' || String(o.stage) === stageFilter;
+        const matchText = !q || o.code.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q);
+        return matchStage && matchText;
+      });
+
+      const cardsGrid = document.getElementById('trackerOrdersGrid');
+      if (filtered.length === 0) {
+        cardsGrid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">Tidak ada pesanan yang cocok dengan filter.</div>`;
+        return;
+      }
+
+      cardsGrid.innerHTML = filtered.map((o) => {
+        const pct = Math.round((o.stage / 7) * 100);
+        const stInfo = lang.stages[o.stage] || lang.stages[1];
+        const segs = Array.from({ length: 7 }, (_, i) => {
+          const done = i + 1 <= o.stage;
+          return `<div class="h-1.5 rounded-full ${done ? 'bg-navy-800' : 'bg-slate-200'}"></div>`;
+        }).join('');
+
+        return `
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-semibold text-slate-400">${o.code} • ${o.time}</div>
+                  <div class="text-sm font-extrabold text-navy-900">${o.customer}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-navy-800 text-white text-[11px] font-bold shrink-0">
+                  Stack ${o.stack}
+                </span>
+              </div>
+
+              <div class="rounded-xl bg-blue-50/60 border border-blue-200/70 p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-extrabold text-brandBlue-700">${stInfo.header}</span>
+                  <span class="font-extrabold text-brandBlue-700 shrink-0">${pct}%</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">${stInfo.msg}</p>
+                <div class="grid grid-cols-7 gap-1 pt-0.5">${segs}</div>
+              </div>
+
+              <div class="text-xs space-y-1 pt-0.5">
+                <div><span class="text-slate-400">Layanan:</span> <strong class="text-slate-700">${o.serviceSummary}</strong></div>
+                ${o.specialNote ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/70 rounded-lg px-2 py-1">Catatan: <strong>${o.specialNote}</strong></div>` : ''}
+                <div class="flex items-center justify-between">
+                  <span><span class="text-slate-400">Berat:</span> <strong class="text-slate-800">${fmtKg(o.weightKg)}</strong></span>
+                  <span><span class="text-slate-400">Total:</span> <strong class="text-navy-900">${fmtRp(o.total)}</strong></span>
+                </div>
+                <div class="flex items-center justify-between pt-0.5">
+                  <span><span class="text-slate-400">Bayar:</span> <strong class="text-slate-800">${o.payMethod}</strong></span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${o.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${o.paid ? 'Lunas' : 'Belum Lunas'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
+              <button type="button" onclick="moveOrderStage('${o.code}', -1)" ${o.stage <= 1 ? 'disabled' : ''}
+                class="px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 disabled:opacity-35 cursor-pointer">
+                ← Mundur
+              </button>
+              <button type="button" onclick="openNotaModal('${o.code}')"
+                class="px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
+                Detail Nota
+              </button>
+              <button type="button" onclick="dispatchStageWhatsApp(appState.orders.find(x=>x.code==='${o.code}'), ${o.stage}, false)"
+                class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer">
+                WA
+              </button>
+              <button type="button" onclick="moveOrderStage('${o.code}', 1)" ${o.stage >= 7 ? 'disabled' : ''}
+                class="flex-1 py-2 px-3 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-extrabold disabled:opacity-35 transition cursor-pointer">
+                ${o.stage < 7 ? `Lanjut Tahap ${o.stage + 1} →` : 'Selesai ✓'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // TAB 4: PENGATURAN POS & OPERASIONAL KASIR
+    // =========================================================================
+    function renderPosSettingsView() {
+      const cfg = appState.posSettings;
+      document.getElementById('setOutletName').value = cfg.outletName;
+      document.getElementById('setOutletPhone').value = cfg.outletPhone;
+      document.getElementById('setOutletAddress').value = cfg.outletAddress;
+      document.getElementById('setReceiptGuarantee').value = cfg.receiptGuarantee;
+      document.getElementById('setZone1Fee').value = cfg.zone1Fee;
+      document.getElementById('setZone1FreeKg').value = cfg.zone1FreeKg;
+      document.getElementById('setZone2Fee').value = cfg.zone2Fee;
+      document.getElementById('setZone2FreeKg').value = cfg.zone2FreeKg;
+
+      const listEl = document.getElementById('settingsServicePricesList');
+      listEl.innerHTML = POS_SERVICES.map((s) => `
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2 text-xs">
+          <div>
+            <div class="font-bold text-navy-900">${s.name}</div>
+            <div class="text-[10px] text-slate-500">Per ${s.unit}</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-[11px] font-bold text-slate-400">Rp</span>
+            <input id="svcPriceInput-${s.id}" type="number" step="500" value="${s.price}"
+              class="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-right font-extrabold text-navy-900 outline-none focus:border-brandBlue-500" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveOutletAndShippingSettings() {
+      appState.posSettings = {
+        outletName: (document.getElementById('setOutletName').value || '').trim() || 'FRESHLY LAUNDRY',
+        outletPhone: (document.getElementById('setOutletPhone').value || '').trim() || '0812-8800-4411',
+        outletAddress: (document.getElementById('setOutletAddress').value || '').trim() || 'Jl. Raya Outlet Freshly Laundry',
+        receiptGuarantee: (document.getElementById('setReceiptGuarantee').value || '').trim() || appState.posSettings.receiptGuarantee,
+        zone1Fee: Math.max(0, Number(document.getElementById('setZone1Fee').value) || 0),
+        zone1FreeKg: Math.max(1, Number(document.getElementById('setZone1FreeKg').value) || 8),
+        zone2Fee: Math.max(0, Number(document.getElementById('setZone2Fee').value) || 0),
+        zone2FreeKg: Math.max(1, Number(document.getElementById('setZone2FreeKg').value) || 12)
+      };
+      saveAppState();
+      recalcPosNote();
+      showBanner('Pengaturan profil outlet, struk, dan tarif ongkir berhasil disimpan.');
+    }
+
+    function saveServicePricesSettings() {
+      POS_SERVICES.forEach((s) => {
+        const inp = document.getElementById(`svcPriceInput-${s.id}`);
+        if (inp) {
+          const val = Number(inp.value);
+          if (val > 0) s.price = val;
+        }
+      });
+      saveAppState();
+      renderPosServiceCards();
+      recalcPosNote();
+      showBanner('Daftar harga layanan POS berhasil diperbarui.');
+    }
+
+    function downloadJsonBackup() {
+      const raw = localStorage.getItem(STORAGE_KEY_V24) || JSON.stringify(appState);
+      const blob = new Blob([raw], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_POS_Freshly_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showBanner('File backup database POS (JSON) berhasil diunduh.');
+    }
+
+    function restoreJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || '{}'));
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.orders)) {
+            showBanner('Format file backup JSON tidak valid.', true);
+            return;
+          }
+          localStorage.setItem(STORAGE_KEY_V24, JSON.stringify(parsed));
+          loadAppState();
+          renderCustomerSuggestions();
+          renderLoyaltyWidgets();
+          renderPosServiceCards();
+          renderStackSelector();
+          recalcPosNote();
+          renderPosSettingsView();
+          showBanner('Database POS berhasil dipulihkan dari file backup.');
+        } catch (_) {
+          showBanner('Gagal membaca file backup JSON.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // TAB 3: MEMBER & LOYALTY CRM LOGIC
+    // =========================================================================
+    function addPettyCashExpense() {
+      const desc = (document.getElementById('pettyCashDescInput').value || '').trim();
+      const cat = document.getElementById('pettyCashCatInput').value;
+      const amount = Number(document.getElementById('pettyCashAmountInput').value) || 0;
+
+      if (!desc || amount <= 0) {
+        showBanner('Isi keterangan dan nominal pengeluaran kas dengan benar.', true);
+        return;
+      }
+
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+      appState.pettyCashExpenses.unshift({
+        id: 'PC-' + Date.now(),
+        time,
+        desc,
+        cat,
+        amount
+      });
+
+      document.getElementById('pettyCashDescInput').value = '';
+      document.getElementById('pettyCashAmountInput').value = '';
+      saveAppState();
+      renderAuditView();
+      showBanner(`Pengeluaran kas "${desc}" (${fmtRp(amount)}) dicatat.`);
+    }
+
+    function removePettyCashExpense(id) {
+      appState.pettyCashExpenses = appState.pettyCashExpenses.filter((e) => e.id !== id);
+      saveAppState();
+      renderAuditView();
+    }
+
+    function renderAuditView() {
+      const totalKg = appState.orders.reduce((s, o) => s + o.weightKg, 0);
+      const count = appState.orders.length;
+      const nonCash = appState.orders
+        .filter((o) => o.payMethod !== 'Tunai')
+        .reduce((s, o) => s + o.total, 0);
+      const grossCash = appState.orders
+        .filter((o) => o.payMethod === 'Tunai')
+        .reduce((s, o) => s + o.total, 0);
+      const totalPettyCash = appState.pettyCashExpenses.reduce((s, e) => s + e.amount, 0);
+      const netCash = grossCash - totalPettyCash;
+
+      const pctTarget = Math.min(100, Math.round((totalKg / 140) * 100));
+      const gasPct = ((totalKg / 300) * 100).toFixed(1).replace('.', ',');
+
+      document.getElementById('auditNotaCountBadge').textContent = `${count} Nota`;
+      document.getElementById('auditVolumeKgVal').textContent = fmtKg(totalKg);
+      document.getElementById('auditVolumeProgressBar').style.width = `${pctTarget}%`;
+      document.getElementById('auditVolumePctLabel').textContent = `${pctTarget}% dari target operasional harian (140 kg)`;
+
+      document.getElementById('auditNonCashVal').textContent = fmtRp(nonCash);
+      document.getElementById('auditCashVal').textContent = fmtRp(netCash);
+      document.getElementById('auditCashSubLabel').textContent =
+        `Masuk Tunai ${fmtRp(grossCash)} − Keluar Kas ${fmtRp(totalPettyCash)}`;
+      document.getElementById('auditGasUsageVal').textContent = `${gasPct}%`;
+
+      document.getElementById('pettyCashTotalBadge').textContent = `Total Keluar: ${fmtRp(totalPettyCash)}`;
+      const pcList = document.getElementById('pettyCashListContainer');
+      if (appState.pettyCashExpenses.length === 0) {
+        pcList.innerHTML = `<div class="py-2.5 text-slate-400 italic">Belum ada pengeluaran kas laci hari ini.</div>`;
+      } else {
+        pcList.innerHTML = appState.pettyCashExpenses.map((e) => `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-slate-800">${e.desc}</span>
+              <span class="ml-1.5 px-2 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-600">${e.cat} • ${e.time}</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <strong class="text-rose-700 num-align">-${fmtRp(e.amount)}</strong>
+              <button type="button" onclick="removePettyCashExpense('${e.id}')" class="text-slate-400 hover:text-rose-600 font-bold cursor-pointer">×</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const detMl = Math.round(totalKg * 12);
+      const softMl = Math.round(totalKg * 10);
+      const perfMl = Math.round(totalKg * 8);
+
+      document.getElementById('chemDetergentVal').textContent = `${detMl} ml (${(detMl / 1000).toFixed(2).replace('.', ',')} L)`;
+      document.getElementById('chemSoftenerVal').textContent = `${softMl} ml (${(softMl / 1000).toFixed(2).replace('.', ',')} L)`;
+      document.getElementById('chemPerfumeVal').textContent = `${perfMl} ml (${(perfMl / 1000).toFixed(2).replace('.', ',')} L)`;
+      document.getElementById('chemGasTubeVal').textContent = `${gasPct}% tabung 12 kg`;
+    }
+
+    // =========================================================================
+    // TAB 4: OWNER DASHBOARD (PIN PROTECTED, DEFAULT 1234)
+    // =========================================================================
+    function syncOwnerGate() {
+      document.getElementById('ownerPinLockBox').classList.toggle('hidden', appState.ownerUnlocked);
+      document.getElementById('ownerUnlockedPanel').classList.toggle('hidden', !appState.ownerUnlocked);
+      document.getElementById('headerRoleIndicator').textContent = appState.ownerUnlocked ? 'Owner Dashboard' : 'Admin Outlet';
+    }
+
+    function verifyOwnerPin() {
+      const val = document.getElementById('ownerPinInput').value.trim();
+      if (val === appState.ownerPin) {
+        appState.ownerUnlocked = true;
+        document.getElementById('ownerPinInput').value = '';
+        syncOwnerGate();
+        renderOwnerDashboard();
+        showBanner('Owner Dashboard terbuka.');
+      } else {
+        showBanner('PIN salah. PIN default adalah 1234.', true);
+      }
+    }
+
+    function lockOwnerDashboard() {
+      appState.ownerUnlocked = false;
+      syncOwnerGate();
+      showBanner('Owner Dashboard dikunci kembali ke mode Admin Outlet.');
+    }
+
+    function switchOwnerPeriod(period) {
+      appState.ownerPeriod = period;
+      ['day', 'week', 'month'].forEach((p) => {
+        const btn = document.getElementById(`auditPeriod-${p}`);
+        if (p === period) {
+          btn.className = 'px-3 py-1 rounded-lg bg-white text-navy-900 shadow-2xs cursor-pointer';
+        } else {
+          btn.className = 'px-3 py-1 rounded-lg text-slate-600 hover:text-navy-900 cursor-pointer';
+        }
+      });
+      renderOwnerDashboard();
+    }
+
+    function renderOwnerDashboard() {
+      const dayKg = appState.orders.reduce((s, o) => s + o.weightKg, 0);
+      const dayOmzet = appState.orders.reduce((s, o) => s + o.total, 0);
+      const dayVar = appState.orders.reduce((s, o) => s + o.varCost, 0);
+      const dayGrossMargin = dayOmzet - dayVar;
+
+      document.getElementById('ownerGrossMarginVal').textContent = fmtRp(dayGrossMargin);
+      document.getElementById('ownerGrossMarginSub').textContent = `Omzet ${fmtRp(dayOmzet)} • Var Cost ${fmtRp(dayVar)}`;
+
+      const fixedMonthly = 11950000;
+      const dayFixed = Math.round(fixedMonthly / 30);
+      const dayNet = dayGrossMargin - dayFixed;
+
+      const weekKg = Number((dayKg * 6 + 140).toFixed(1));
+      const weekOmzet = dayOmzet * 6 + 140 * 8200;
+      const weekVar = dayVar * 6 + 140 * 2200;
+      const weekFixed = Math.round(fixedMonthly * (7 / 30));
+      const weekNet = (weekOmzet - weekVar) - weekFixed;
+
+      const monthKg = 4200.0;
+      const monthOmzet = 34440000;
+      const monthVar = 9240000;
+      const monthNet = (monthOmzet - monthVar) - fixedMonthly;
+
+      const rows = [
+        {
+          key: 'day',
+          label: 'Harian (Live Hari Ini)',
+          kg: dayKg,
+          omzet: dayOmzet,
+          varCost: dayVar,
+          fixedCost: dayFixed,
+          net: dayNet,
+          source: `Rekonsiliasi ${appState.orders.length} nota POS aktif`
+        },
+        {
+          key: 'week',
+          label: 'Mingguan (Proyeksi 7 Hari)',
+          kg: weekKg,
+          omzet: weekOmzet,
+          varCost: weekVar,
+          fixedCost: weekFixed,
+          net: weekNet,
+          source: '6 hari berjalan + 1 hari puncak (140 kg)'
+        },
+        {
+          key: 'month',
+          label: 'Bulanan (Target 30 Hari)',
+          kg: monthKg,
+          omzet: monthOmzet,
+          varCost: monthVar,
+          fixedCost: fixedMonthly,
+          net: monthNet,
+          source: '4.200 kg/bln (BEP 1.992 kg/bln terlampaui)'
+        }
+      ];
+
+      const activeRow = rows.find((r) => r.key === appState.ownerPeriod) || rows[0];
+      document.getElementById('ownerSelectedPeriodStrip').innerHTML = `
+        <div><span class="text-[10px] text-slate-400 block">Periode Aktif</span><strong class="text-navy-900">${activeRow.label}</strong></div>
+        <div><span class="text-[10px] text-slate-400 block">Total Volume</span><strong class="text-navy-900">${fmtKg(activeRow.kg)}</strong></div>
+        <div><span class="text-[10px] text-slate-400 block">Omzet Kotor</span><strong class="text-navy-900">${fmtRp(activeRow.omzet)}</strong></div>
+        <div><span class="text-[10px] text-slate-400 block">Hasil Bersih (Net)</span><strong class="${activeRow.net >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtRp(activeRow.net)}</strong></div>
+      `;
+
+      document.getElementById('ownerAuditTableBody').innerHTML = rows.map((r) => `
+        <tr class="${r.key === appState.ownerPeriod ? 'bg-blue-50/50 font-semibold' : ''}">
+          <td class="py-2.5 px-2.5 text-slate-800">${r.label}</td>
+          <td class="py-2.5 px-2.5 text-right">${fmtKg(r.kg)}</td>
+          <td class="py-2.5 px-2.5 text-right">${fmtRp(r.omzet)}</td>
+          <td class="py-2.5 px-2.5 text-right">${fmtRp(r.varCost)}</td>
+          <td class="py-2.5 px-2.5 text-right">${fmtRp(r.fixedCost)}</td>
+          <td class="py-2.5 px-2.5 text-right font-bold ${r.net >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtRp(r.net)}</td>
+          <td class="py-2.5 px-2.5 text-slate-500">${r.source}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('ownerTxCountBadge').textContent = `${appState.orders.length} Transaksi Tercatat`;
+
+      const sumKg = appState.orders.reduce((s, o) => s + o.weightKg, 0);
+      const sumOmzet = appState.orders.reduce((s, o) => s + o.total, 0);
+      const sumVar = appState.orders.reduce((s, o) => s + o.varCost, 0);
+      const sumMargin = sumOmzet - sumVar;
+
+      const txRows = appState.orders.map((o) => {
+        const stShort = STAGE_LABELS_SHORT.find((s) => s.id === o.stage)?.sub || '';
+        const margin = o.total - o.varCost;
+        return `
+          <tr>
+            <td class="py-2.5 px-2.5">
+              <div class="font-bold text-navy-900">${o.code}</div>
+              <div class="text-[10px] text-slate-400">${o.time}</div>
+            </td>
+            <td class="py-2.5 px-2.5">
+              <div class="font-bold text-slate-800">${o.customer}</div>
+              <div class="text-[10px] text-slate-400">${o.phone}</div>
+            </td>
+            <td class="py-2.5 px-2.5">
+              <span class="px-2 py-0.5 rounded bg-navy-800 text-white text-[10px] font-bold">Stack ${o.stack}</span>
+              <div class="text-[10px] text-brandBlue-700 font-semibold mt-0.5">T${o.stage}: ${stShort}</div>
+            </td>
+            <td class="py-2.5 px-2.5">
+              <div class="text-slate-700 font-medium">${o.serviceSummary}</div>
+              <div class="text-[10px] text-slate-400">${o.address}</div>
+            </td>
+            <td class="py-2.5 px-2.5 text-right font-bold text-slate-800">${fmtKg(o.weightKg)}</td>
+            <td class="py-2.5 px-2.5">
+              <div class="font-bold text-slate-700">${o.payMethod}</div>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${o.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${o.paid ? 'Lunas' : 'Belum Lunas'}
+              </span>
+            </td>
+            <td class="py-2.5 px-2.5 text-right font-bold text-navy-900">${fmtRp(o.total)}</td>
+            <td class="py-2.5 px-2.5 text-right text-slate-600">${fmtRp(o.varCost)}</td>
+            <td class="py-2.5 px-2.5 text-right">
+              <div class="font-extrabold text-emerald-700">${fmtRp(margin)}</div>
+              <button type="button" onclick="openNotaModal('${o.code}')" class="text-[10px] font-bold text-brandBlue-600 hover:underline cursor-pointer">
+                Lihat Struk
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const totalRow = `
+        <tr class="bg-slate-100 font-extrabold text-navy-900">
+          <td colspan="4" class="py-2.5 px-2.5">TOTAL AKURASI TRANSAKSI (${appState.orders.length} NOTA)</td>
+          <td class="py-2.5 px-2.5 text-right">${fmtKg(sumKg)}</td>
+          <td class="py-2.5 px-2.5 text-[10px] text-slate-600">Cek vs POS</td>
+          <td class="py-2.5 px-2.5 text-right">${fmtRp(sumOmzet)}</td>
+          <td class="py-2.5 px-2.5 text-right">${fmtRp(sumVar)}</td>
+          <td class="py-2.5 px-2.5 text-right text-emerald-700">${fmtRp(sumMargin)}</td>
+        </tr>
+      `;
+
+      document.getElementById('ownerTransactionsBody').innerHTML = txRows + totalRow;
+    }
+
+    // =========================================================================
+    // TAB 2B: MEMBER & LOYALTY CRM LOGIC
+    // =========================================================================
+    function getMemberTierBadgeClass(tier) {
+      if (tier === 'VIP Mitra Kos') return 'bg-navy-800 text-white';
+      if (tier === 'Gold Keluarga') return 'bg-amber-100 text-amber-900 border border-amber-200';
+      return 'bg-slate-100 text-slate-700 border border-slate-200';
+    }
+
+    function registerOrUpdateMember() {
+      const rawPhone = (document.getElementById('newMemberPhone').value || '').trim();
+      const name = (document.getElementById('newMemberName').value || '').trim();
+      const tier = document.getElementById('newMemberTier').value;
+      const key = normalizePhoneKey(rawPhone);
+
+      if (key.length < 8 || !name) {
+        showBanner('Masukkan nomor WhatsApp valid dan nama pelanggan/mitra.', true);
+        return;
+      }
+
+      const existing = appState.customers[key];
+      appState.customers[key] = {
+        name,
+        phone: rawPhone,
+        tier,
+        quotaKg: existing ? existing.quotaKg : 0,
+        stampCount: existing ? existing.stampCount : 0,
+        stampAccumKg: existing ? existing.stampAccumKg : 0
+      };
+
+      document.getElementById('newMemberPhone').value = '';
+      document.getElementById('newMemberName').value = '';
+      saveAppState();
+      renderCustomerSuggestions();
+      renderMembersView();
+      showBanner(`Member ${name} (${tier}) berhasil disimpan.`);
+    }
+
+    function useMemberInPos(phoneKey, actionMode = 'select') {
+      const m = appState.customers[phoneKey];
+      if (!m) return;
+      selectMainTab('pos');
+      document.getElementById('posCustomerPhone').value = m.phone;
+      document.getElementById('posCustomerName').value = m.name;
+      handleCustomerPhoneLookup();
+
+      if (actionMode === 'topup20') {
+        buyQuotaPackage(20, 135000);
+      } else if (actionMode === 'reward3kg') {
+        const chk = document.getElementById('chkClaimFree3Kg');
+        if (!chk.checked) {
+          chk.checked = true;
+          toggleLoyaltyFree3Kg();
+        }
+        showBanner(`Reward Gratis 3 Kg Reguler untuk ${m.name} diterapkan ke nota!`);
+      } else {
+        showBanner(`Member ${m.name} aktif di Kasir POS (Kuota: ${fmtKg(m.quotaKg)}).`);
+      }
+    }
+
+    function sendMemberCardWhatsApp(phoneKey) {
+      const m = appState.customers[phoneKey];
+      if (!m) return;
+      const cleanPhone = String(m.phone || '').replace(/\D/g, '');
+      const waPhone = cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone;
+      const msg = [
+        '*KARTU MEMBER & LOYALTY — FRESHLY LAUNDRY*',
+        '_Fresh Every Wear._',
+        `Nama Member: *${m.name}*`,
+        `Tier Keanggotaan: *${m.tier || 'Silver Ritel'}*`,
+        `Sisa Paket Kuota: *${fmtKg(m.quotaKg)}*`,
+        `Progres Fresh Stamp: *${m.stampCount} / 6 Stamp* (Akumulasi ${m.stampAccumKg} kg)`,
+        m.stampCount >= 6
+          ? 'Selamat! Anda berhak klaim *GRATIS 3 Kg Cuci Komplit Reguler* pada transaksi berikutnya.'
+          : `Kumpulkan ${6 - m.stampCount} stamp lagi untuk mendapatkan *Gratis 3 Kg Reguler*!`
+      ].join('\n');
+
+      if (waPhone) {
+        window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      }
+      showBanner(`Kartu info saldo & loyalty ${m.name} dibuka di WhatsApp.`);
+    }
+
+    function renderMembersView() {
+      const allMembers = Object.entries(appState.customers).map(([key, val]) => ({ key, ...val }));
+      const totalQuota = allMembers.reduce((s, m) => s + (Number(m.quotaKg) || 0), 0);
+      const readyRewardCount = allMembers.filter((m) => (m.stampCount || 0) >= 6).length;
+      const totalAccum = allMembers.reduce((s, m) => s + (Number(m.stampAccumKg) || 0), 0);
+
+      document.getElementById('memberKpiTotalCount').textContent = `${allMembers.length} Member`;
+      document.getElementById('memberKpiTotalQuota').textContent = fmtKg(totalQuota);
+      document.getElementById('memberKpiReadyReward').textContent = `${readyRewardCount} Member`;
+      document.getElementById('memberKpiAccumKg').textContent = `${totalAccum} kg`;
+
+      const q = (document.getElementById('memberSearchInput').value || '').trim().toLowerCase();
+      const filter = document.getElementById('memberFilterSelect').value;
+
+      const filtered = allMembers.filter((m) => {
+        const matchText = !q || m.name.toLowerCase().includes(q) || m.phone.toLowerCase().includes(q);
+        if (!matchText) return false;
+        if (filter === 'has_quota') return (m.quotaKg || 0) > 0;
+        if (filter === 'ready_reward') return (m.stampCount || 0) >= 6;
+        return true;
+      });
+
+      const grid = document.getElementById('membersCardsGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">Tidak ada data member yang sesuai pencarian.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((m) => {
+        const tier = m.tier || 'Silver Ritel';
+        const isRewardReady = (m.stampCount || 0) >= 6;
+        const stampBars = Array.from({ length: 6 }, (_, i) => {
+          const filled = i + 1 <= (m.stampCount || 0);
+          return `<div class="h-1.5 rounded-full ${filled ? (isRewardReady ? 'bg-emerald-600' : 'bg-brandBlue-600') : 'bg-slate-200'}"></div>`;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-slate-200/90 bg-slate-50/40 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-extrabold text-navy-900">${m.name}</div>
+                  <div class="text-[11px] text-slate-500 font-medium">${m.phone} • Akumulasi ${m.stampAccumKg || 0} kg</div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${getMemberTierBadgeClass(tier)}">
+                  ${tier}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div class="rounded-xl bg-white border border-slate-200/80 p-2.5">
+                  <div class="text-[10px] text-slate-400 font-semibold">Saldo Kuota Prepaid</div>
+                  <div class="text-sm font-extrabold text-brandBlue-700 num-align mt-0.5">${fmtKg(m.quotaKg || 0)}</div>
+                </div>
+                <div class="rounded-xl bg-white border border-slate-200/80 p-2.5">
+                  <div class="flex items-center justify-between text-[10px] text-slate-400 font-semibold">
+                    <span>Fresh Stamp</span>
+                    <strong class="${isRewardReady ? 'text-emerald-700' : 'text-navy-900'}">${m.stampCount || 0}/6</strong>
+                  </div>
+                  <div class="grid grid-cols-6 gap-1 mt-2">${stampBars}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/70">
+              <button type="button" onclick="useMemberInPos('${m.key}', 'select')"
+                class="flex-1 py-1.5 px-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-[11px] font-bold transition cursor-pointer">
+                Transaksi POS
+              </button>
+              <button type="button" onclick="useMemberInPos('${m.key}', 'topup20')"
+                class="py-1.5 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-brandBlue-700 border border-blue-200 text-[11px] font-bold transition cursor-pointer">
+                +20 Kg
+              </button>
+              ${isRewardReady ? `
+                <button type="button" onclick="useMemberInPos('${m.key}', 'reward3kg')"
+                  class="py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition cursor-pointer">
+                  Klaim 3 Kg
+                </button>
+              ` : ''}
+              <button type="button" onclick="sendMemberCardWhatsApp('${m.key}')"
+                class="py-1.5 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition cursor-pointer">
+                WA Kartu
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportTransactionsCsv() {
+      const headers = ['Kode Nota', 'Waktu', 'Pelanggan', 'No WhatsApp', 'Stack', 'Tahap', 'Layanan', 'Berat (Kg)', 'Metode Bayar', 'Status Lunas', 'Omzet (Rp)', 'Biaya Variabel (Rp)', 'Margin Kotor (Rp)'];
+      const rows = appState.orders.map((o) => [
+        o.code,
+        o.time,
+        `"${String(o.customer).replace(/"/g, '""')}"`,
+        `"${o.phone}"`,
+        `Stack ${o.stack}`,
+        `Tahap ${o.stage}`,
+        `"${String(o.serviceSummary).replace(/"/g, '""')}"`,
+        o.weightKg,
+        o.payMethod,
+        o.paid ? 'Lunas' : 'Belum Lunas',
+        o.total,
+        o.varCost,
+        o.total - o.varCost
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Laporan_Freshly_Laundry_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showBanner('File CSV laporan transaksi berhasil diunduh.');
+    }
+
+    // Initialize Application
+    loadAppState();
+    renderCustomerSuggestions();
+    renderLoyaltyWidgets();
+    renderPosServiceCards();
+    renderStackSelector();
+    setPosPayMethod('QRIS');
+    recalcPosNote();
+    changeTrackerLanguage();
+  </script>
+</body>
+</html>
