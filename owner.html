@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRESHLY LAUNDRY — Owner Executive Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          },
+          colors: {
+            navy: {
+              950: '#071426',
+              900: '#0F294A',
+              800: '#13315C',
+              700: '#1C437A'
+            },
+            brandBlue: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#2563EB',
+              600: '#1D4ED8',
+              700: '#1E40AF'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F7FB;
+      background-image: radial-gradient(circle at top right, rgba(29, 78, 216, 0.06), transparent 44%);
+      color: #1E293B;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .num-align {
+      font-variant-numeric: tabular-nums;
+    }
+    .surface-card {
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .surface-card:hover {
+      border-color: rgba(37, 99, 235, 0.28);
+      box-shadow: 0 8px 24px -12px rgba(15, 41, 74, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-navy-900">
+  <!-- Header Eksekutif Owner -->
+  <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-md border-b border-navy-950/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-2.5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white p-1.5 shadow-sm flex items-center justify-center shrink-0">
+            <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Freshly Laundry Emblem">
+              <defs>
+                <linearGradient id="flOwnerShield" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1E40AF" />
+                  <stop offset="100%" stop-color="#0F294A" />
+                </linearGradient>
+                <linearGradient id="flOwnerDrop" x1="38" y1="28" x2="55" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="100%" stop-color="#1D4ED8" />
+                </linearGradient>
+              </defs>
+              <path d="M32 6L52 13.5V29.5C52 42.8 43.6 53.1 32 58C20.4 53.1 12 42.8 12 29.5V13.5L32 6Z" fill="url(#flOwnerShield)" stroke="#0F294A" stroke-width="2" />
+              <path d="M23 12H41L45 21L32 28L19 21L23 12Z" fill="#F8FAFC" stroke="#0F294A" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M25 12L32 19L39 12" fill="#FFFFFF" stroke="#0F294A" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M32 19V34" stroke="#0F294A" stroke-width="1.7" stroke-linecap="round" />
+              <path d="M47 28C47 28 39 38.2 39 43.8C39 48.2 42.6 51.8 47 51.8C51.4 51.8 55 48.2 55 43.8C55 38.2 47 28 47 28Z" fill="url(#flOwnerDrop)" stroke="#FFFFFF" stroke-width="2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="ownerHeaderOutletName" class="text-sm sm:text-base font-extrabold tracking-wide uppercase">FRESHLY LAUNDRY</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[10px] font-bold text-amber-200">
+                OWNER EXECUTIVE DASHBOARD
+              </span>
+            </div>
+            <p class="text-[11px] text-blue-200 leading-tight">Ikhtisar Pendapatan Menyeluruh, BEP, Analitik &amp; Sinkronisasi POS</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="syncStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/30 text-[11px] font-semibold text-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="syncStatusText">Tersinkron POS</span>
+          </span>
+          <button type="button" onclick="syncFromPosStorage(true)"
+            class="px-3 py-1.5 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-500 text-white text-xs font-bold transition cursor-pointer">
+            ↻ Sync POS
+          </button>
+          <button type="button" onclick="lockOwnerScreen()"
+            class="px-3 py-1.5 rounded-xl bg-navy-950/70 hover:bg-navy-950 text-blue-200 border border-white/10 text-xs font-semibold transition cursor-pointer">
+            Kunci PIN
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi Dashboard Owner -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Navigasi Owner">
+        <button type="button" id="ownerNav-overview" onclick="selectOwnerTab('overview')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brandBlue-600 text-white shadow-sm shrink-0 transition cursor-pointer">
+          Ikhtisar Pendapatan &amp; BEP
+        </button>
+        <button type="button" id="ownerNav-analytics" onclick="selectOwnerTab('analytics')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-100 hover:bg-navy-800 shrink-0 transition cursor-pointer">
+          Analitik Bisnis &amp; ROI Ekspansi
+        </button>
+        <button type="button" id="ownerNav-audit" onclick="selectOwnerTab('audit')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-100 hover:bg-navy-800 shrink-0 transition cursor-pointer">
+          Audit Kas &amp; Consumables
+        </button>
+        <button type="button" id="ownerNav-ledger" onclick="selectOwnerTab('ledger')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-100 hover:bg-navy-800 shrink-0 transition cursor-pointer">
+          Buku Besar Nota POS
+        </button>
+        <button type="button" id="ownerNav-settings" onclick="selectOwnerTab('settings')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-100 hover:bg-navy-800 shrink-0 transition cursor-pointer">
+          Pengaturan Bisnis &amp; Sync
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-4">
+    <!-- Banner Notifikasi -->
+    <div id="ownerBanner" class="hidden rounded-2xl bg-navy-900 text-white px-4 py-3 text-xs font-semibold shadow-md border border-blue-400/30 flex items-center justify-between gap-3">
+      <span id="ownerBannerText"></span>
+      <button type="button" onclick="document.getElementById('ownerBanner').classList.add('hidden')" class="text-blue-200 hover:text-white font-bold px-1.5 cursor-pointer">✕</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LAYAR KUNCI PIN OPSIONAL                                              -->
+    <!-- ===================================================================== -->
+    <section id="ownerLockScreen" class="hidden bg-white surface-card rounded-2xl p-6 sm:p-10 border border-slate-200/90 shadow-xs text-center max-w-md mx-auto my-8 space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-navy-900 text-white font-extrabold flex items-center justify-center mx-auto text-lg shadow-sm">
+        PIN
+      </div>
+      <div>
+        <h1 class="text-base font-extrabold text-navy-900">Layar Dashboard Owner Terkunci</h1>
+        <p class="text-xs text-slate-500 mt-1">Masukkan PIN Owner untuk kembali mengakses laporan pendapatan dan pengaturan.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="ownerPinInput" type="password" maxlength="8" onkeydown="if(event.key==='Enter') unlockOwnerDashboard()"
+          placeholder="Masukkan PIN Owner..."
+          class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-center text-sm font-extrabold tracking-widest text-navy-900 outline-none focus:bg-white focus:border-brandBlue-500" />
+        <button type="button" onclick="unlockOwnerDashboard()"
+          class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold transition cursor-pointer">
+          Buka
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- KONTEN UTAMA DASHBOARD OWNER (LANGSUNG TAMPIL SAAT DIBUKA)            -->
+    <!-- ===================================================================== -->
+    <div id="ownerMainContent" class="space-y-4">
+      <!-- TAB 1: IKHTISAR PENDAPATAN MENYELURUH & BEP -->
+      <section id="ownerView-overview" class="space-y-4">
+        <!-- Kartu Pendapatan Menyeluruh (Hari Ini, Proyeksi Mingguan, Proyeksi Bulanan) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="bg-navy-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-navy-800 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-blue-200 font-semibold">
+              <span>Pendapatan Hari Ini (Live POS)</span>
+              <span id="ovDayOrderCountBadge" class="px-2 py-0.5 rounded-full bg-white/10 text-white text-[10px] font-bold">0 Nota</span>
+            </div>
+            <div id="ovHeroDayOmzet" class="text-2xl font-extrabold num-align tracking-tight">Rp0</div>
+            <div id="ovHeroDaySub" class="text-[11px] text-blue-200/90">Laba Kotor: Rp0 • Volume: 0,0 kg</div>
+          </div>
+
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+              <span>Proyeksi Pendapatan Mingguan</span>
+              <span class="px-2 py-0.5 rounded-full bg-blue-50 text-brandBlue-700 text-[10px] font-bold">7 Hari</span>
+            </div>
+            <div id="ovHeroWeekOmzet" class="text-2xl font-extrabold text-navy-900 num-align tracking-tight">Rp0</div>
+            <div id="ovHeroWeekSub" class="text-[11px] text-emerald-700 font-semibold">Est. Net Mingguan: Rp0</div>
+          </div>
+
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+              <span>Proyeksi Pendapatan Bulanan</span>
+              <span id="ovBepStatusBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Surplus BEP</span>
+            </div>
+            <div id="ovHeroMonthOmzet" class="text-2xl font-extrabold text-navy-900 num-align tracking-tight">Rp0</div>
+            <div id="ovHeroMonthSub" class="text-[11px] text-emerald-700 font-semibold">Est. Net Bulanan: Rp0</div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Detail Operasional & Arus Kas -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white surface-card rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+            <div class="text-[11px] font-semibold text-slate-500">Margin Kotor Hari Ini</div>
+            <div id="ovGrossMarginVal" class="text-lg font-extrabold text-emerald-700 num-align mt-1">Rp0</div>
+            <div id="ovGrossMarginPct" class="text-[11px] text-slate-500 mt-0.5">0% dari omzet</div>
+          </div>
+          <div class="bg-white surface-card rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+            <div class="text-[11px] font-semibold text-slate-500">Rata-Rata Nilai Nota (AOV)</div>
+            <div id="ovAovVal" class="text-lg font-extrabold text-brandBlue-700 num-align mt-1">Rp0</div>
+            <div id="ovAvgKgVal" class="text-[11px] text-slate-500 mt-0.5">0,0 kg per nota</div>
+          </div>
+          <div class="bg-white surface-card rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+            <div class="text-[11px] font-semibold text-slate-500">Saldo Kas Laci Bersih</div>
+            <div id="ovNetCashVal" class="text-lg font-extrabold text-navy-900 num-align mt-1">Rp0</div>
+            <div id="ovCashSub" class="text-[11px] text-slate-500 mt-0.5">Tunai masuk − Petty Cash</div>
+          </div>
+          <div class="bg-white surface-card rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+            <div class="text-[11px] font-semibold text-slate-500">Utilisasi Mesin Stack 1–5</div>
+            <div id="ovMachineUtilVal" class="text-lg font-extrabold text-navy-900 num-align mt-1">0 / 5 Aktif</div>
+            <div id="ovVolumeTargetSub" class="text-[11px] text-slate-500 mt-0.5">0% target harian</div>
+          </div>
+        </div>
+
+        <!-- Tabel Proyeksi & BEP + Komposisi Pembayaran -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-extrabold text-navy-900">Proyeksi Laba Rugi &amp; Titik Impas (BEP)</h2>
+                <p id="ovBepSubtitle" class="text-[11px] text-slate-500">Dihitung otomatis dari konfigurasi biaya tetap &amp; target kapasitas di Pengaturan.</p>
+              </div>
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+                <button type="button" id="ovPeriod-day" onclick="setOwnerPeriod('day')" class="px-2.5 py-1 rounded-lg bg-white text-navy-900 shadow-2xs cursor-pointer">Harian</button>
+                <button type="button" id="ovPeriod-week" onclick="setOwnerPeriod('week')" class="px-2.5 py-1 rounded-lg text-slate-600 cursor-pointer">Mingguan</button>
+                <button type="button" id="ovPeriod-month" onclick="setOwnerPeriod('month')" class="px-2.5 py-1 rounded-lg text-slate-600 cursor-pointer">Bulanan</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs num-align">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400">
+                    <th class="py-2 px-2">Periode</th>
+                    <th class="py-2 px-2 text-right">Volume</th>
+                    <th class="py-2 px-2 text-right">Omzet</th>
+                    <th class="py-2 px-2 text-right">Biaya Var.</th>
+                    <th class="py-2 px-2 text-right">Biaya Tetap</th>
+                    <th class="py-2 px-2 text-right">Laba Bersih</th>
+                  </tr>
+                </thead>
+                <tbody id="ownerProjectionBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-900">Komposisi Metode Pembayaran</h3>
+            <p class="text-[11px] text-slate-500">Distribusi arus kas masuk dari seluruh nota tercatat.</p>
+            <div id="ownerPaymentBreakdown" class="space-y-2.5 pt-1 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ANALITIK BISNIS & ROI EKSPANSI -->
+      <section id="ownerView-analytics" class="hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-white surface-card rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500">Piutang / Nota Belum Lunas</span>
+              <span id="anaUnpaidCountBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">0 Nota</span>
+            </div>
+            <div id="anaUnpaidTotalVal" class="text-lg font-extrabold text-amber-700 num-align mt-1">Rp0</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Perlu penagihan kasir saat serah terima</div>
+          </div>
+
+          <div class="bg-white surface-card rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500">Liabilitas Kuota Member</span>
+              <span id="anaMemberCountBadge" class="px-2 py-0.5 rounded-full bg-blue-100 text-brandBlue-700 text-[10px] font-bold">0 Member</span>
+            </div>
+            <div id="anaPrepaidLiabilityKg" class="text-lg font-extrabold text-navy-900 num-align mt-1">0,0 kg</div>
+            <div id="anaPrepaidLiabilityRp" class="text-[11px] text-slate-500 mt-0.5">Nilai kewajiban jasa ±Rp0</div>
+          </div>
+
+          <div class="bg-white surface-card rounded-2xl p-4 border border-slate-200/90 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500">SLA Layanan Express 3 Jam</span>
+              <span id="anaExpressCount" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">0 Nota Express</span>
+            </div>
+            <div class="text-lg font-extrabold text-emerald-700 mt-1">Prioritas Stack 1–2</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Alokasi mesin khusus tanpa antre reguler</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-900">Top 5 Pelanggan &amp; Mitra Kos Terbesar</h3>
+            <div id="anaTopCustomersList" class="divide-y divide-slate-100 text-xs"></div>
+          </div>
+
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-900">Kontribusi Omzet per Kategori Layanan</h3>
+            <div id="anaServiceMixBars" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Analitik Jam Sibuk (Peak Hours) & Rekomendasi Shift -->
+        <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-navy-900">Distribusi Jam Sibuk (Peak Hours) &amp; Jadwal Shift</h3>
+              <p class="text-[11px] text-slate-500">Analisis kepadatan nota masuk berdasarkan jam operasional untuk optimasi shift kasir &amp; kurir.</p>
+            </div>
+            <span id="anaPeakWindowBadge" class="px-2.5 py-1 rounded-full bg-blue-50 text-brandBlue-700 text-[11px] font-bold">Jam Puncak</span>
+          </div>
+          <div id="anaPeakHoursGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+
+        <!-- Simulator ROI Ekspansi Stack Mesin Baru -->
+        <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-navy-900">Simulator ROI Ekspansi Stack Mesin Baru</h3>
+              <p class="text-[11px] text-slate-500">Simulasi balik modal penambahan set mesin Washer + Dryer baru.</p>
+            </div>
+            <span id="roiPaybackBadge" class="px-3 py-1 rounded-full bg-navy-900 text-white text-xs font-extrabold">Payback: 0 Bulan</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Harga Investasi 1 Stack Baru (Rp)</label>
+              <input id="roiCapexInput" type="number" step="500000" value="28500000" oninput="recalcExpansionRoi()"
+                class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-extrabold text-navy-900 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Tambahan Kapasitas Harian (Kg/Hari)</label>
+              <input id="roiExtraKgInput" type="number" step="2" value="24" oninput="recalcExpansionRoi()"
+                class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-extrabold text-navy-900 outline-none" />
+            </div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex flex-col justify-center">
+              <span class="text-[10px] font-bold text-emerald-900">Tambahan Laba Bersih / Bulan</span>
+              <strong id="roiExtraNetMonth" class="text-sm font-extrabold text-emerald-700 num-align mt-0.5">Rp0</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AUDIT KAS & CONSUMABLES -->
+      <section id="ownerView-audit" class="hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-navy-900">Rekonsiliasi Kas Tunai &amp; Petty Cash</h3>
+              <span id="auditNetCashBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Net Kas: Rp0</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="ownerPettyDesc" type="text" placeholder="Ket. pengeluaran (Gas/Plastik)..."
+                class="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-1.5 text-xs outline-none" />
+              <div class="flex gap-1.5">
+                <input id="ownerPettyAmount" type="number" step="1000" placeholder="Rp"
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs font-bold outline-none" />
+                <button type="button" onclick="addOwnerPettyCash()"
+                  class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div id="ownerPettyList" class="divide-y divide-slate-100 text-xs max-h-48 overflow-y-auto"></div>
+          </div>
+
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-900">Audit Consumables &amp; Cadangan Servis Mesin</h3>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between rounded-xl bg-slate-50 p-3 border border-slate-200/70">
+                <span class="text-slate-600">Deterjen Cair Rendah Busa (12 ml/kg)</span>
+                <strong id="chemDetergentDisplay" class="text-navy-900 num-align">0 ml</strong>
+              </div>
+              <div class="flex justify-between rounded-xl bg-slate-50 p-3 border border-slate-200/70">
+                <span class="text-slate-600">Softener Bilas Mesin (10 ml/kg)</span>
+                <strong id="chemSoftenerDisplay" class="text-navy-900 num-align">0 ml</strong>
+              </div>
+              <div class="flex justify-between rounded-xl bg-slate-50 p-3 border border-slate-200/70">
+                <span class="text-slate-600">Parfum Finishing Setrika (8 ml/kg)</span>
+                <strong id="chemPerfumeDisplay" class="text-navy-900 num-align">0 ml</strong>
+              </div>
+              <div class="flex justify-between rounded-xl bg-slate-50 p-3 border border-slate-200/70">
+                <span class="text-slate-600">Estimasi Pemakaian Gas LPG Dryer</span>
+                <strong id="chemGasDisplay" class="text-navy-900 num-align">0,0% tabung 12 kg</strong>
+              </div>
+              <div class="flex justify-between rounded-xl bg-blue-50/70 p-3 border border-blue-200/80">
+                <span class="text-navy-900 font-semibold">Dana Cadangan Servis Mesin (Rp350/kg)</span>
+                <strong id="chemMaintenanceReserveDisplay" class="text-brandBlue-700 num-align">Rp0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BUKU BESAR NOTA POS -->
+      <section id="ownerView-ledger" class="hidden space-y-4">
+        <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-navy-900">Buku Besar Transaksi POS (Sinkronisasi Langsung)</h2>
+              <p class="text-[11px] text-slate-500">Audit detail nota kasir beserta perhitungan biaya variabel dan margin kotor per transaksi.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="ownerLedgerSearch" type="text" oninput="renderOwnerLedgerTable()" placeholder="Cari nota / pelanggan..."
+                class="rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-1.5 text-xs outline-none focus:bg-white focus:border-brandBlue-500" />
+              <button type="button" onclick="exportOwnerExecutiveCsv()"
+                class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs num-align">
+              <thead>
+                <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400">
+                  <th class="py-2 px-2">Nota &amp; Waktu</th>
+                  <th class="py-2 px-2">Pelanggan</th>
+                  <th class="py-2 px-2">Mesin &amp; Tahap</th>
+                  <th class="py-2 px-2">Layanan</th>
+                  <th class="py-2 px-2 text-right">Berat</th>
+                  <th class="py-2 px-2">Pembayaran</th>
+                  <th class="py-2 px-2 text-right">Omzet</th>
+                  <th class="py-2 px-2 text-right">Margin</th>
+                </tr>
+              </thead>
+              <tbody id="ownerLedgerBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PENGATURAN BISNIS, BIAYA TETAP (BEP), PIN & SINKRONISASI -->
+      <section id="ownerView-settings" class="hidden space-y-4">
+        <!-- Pengaturan Identitas Bisnis & Target Kapasitas -->
+        <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-navy-900">Pengaturan Identitas Bisnis &amp; Target Operasional</h2>
+              <p class="text-[11px] text-slate-500">Parameter ini menjadi dasar perhitungan proyeksi mingguan, bulanan, dan tingkat utilisasi outlet.</p>
+            </div>
+            <button type="button" onclick="saveOwnerFinancialSettings()"
+              class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition cursor-pointer">
+              Simpan Semua Pengaturan
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Nama Outlet / Cabang</label>
+              <input id="setBizOutletName" type="text" class="w-full rounded-xl border border-slate-200 px-3 py-2 font-bold text-navy-900 outline-none focus:border-brandBlue-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Target Kapasitas Harian (Kg)</label>
+              <input id="setBizTargetDailyKg" type="number" step="5" class="w-full rounded-xl border border-slate-200 px-3 py-2 font-bold text-navy-900 outline-none focus:border-brandBlue-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Asumsi Rata-Rata Tarif / Kg (Rp)</label>
+              <input id="setBizAvgRevenuePerKg" type="number" step="100" class="w-full rounded-xl border border-slate-200 px-3 py-2 font-bold text-navy-900 outline-none focus:border-brandBlue-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Asumsi Biaya Variabel / Kg (Rp)</label>
+              <input id="setBizAvgVarPerKg" type="number" step="100" class="w-full rounded-xl border border-slate-200 px-3 py-2 font-bold text-navy-900 outline-none focus:border-brandBlue-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Pengaturan Biaya Tetap Bulanan (Fixed Cost & BEP) -->
+        <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-navy-900">Rincian Biaya Tetap Bulanan (Fixed Cost &amp; Titik Impas BEP)</h3>
+              <p class="text-[11px] text-slate-500">Sesuaikan komponen biaya tetap bulanan outlet agar perhitungan BEP dan laba bersih selalu akurat.</p>
+            </div>
+            <button type="button" onclick="saveOwnerFinancialSettings()"
+              class="px-3.5 py-1.5 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-xs font-bold transition cursor-pointer">
+              Hitung Ulang BEP
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Gaji Karyawan / Bulan (Rp)</label>
+              <input id="fcPayrollInput" type="number" step="100000" class="w-full rounded-xl border border-slate-200 px-3 py-2 font-bold text-navy-900 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Sewa Tempat / Bulan (Rp)</label>
+              <input id="fcRentInput" type="number" step="100000" class="w-full rounded-xl border border-slate-200 px-3 py-2 font-bold text-navy-900 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Listrik, Air &amp; WiFi / Bulan (Rp)</label>
+              <input id="fcUtilitiesInput" type="number" step="50000" class="w-full rounded-xl border border-slate-200 px-3 py-2 font-bold text-navy-900 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Penyusutan &amp; Admin / Bulan (Rp)</label>
+              <input id="fcDepreciationInput" type="number" step="50000" class="w-full rounded-xl border border-slate-200 px-3 py-2 font-bold text-navy-900 outline-none" />
+            </div>
+          </div>
+
+          <div id="fcBepSummaryBanner" class="rounded-xl bg-blue-50/80 border border-blue-200/80 p-3 text-xs text-navy-900 font-semibold"></div>
+        </div>
+
+        <!-- Sinkronisasi Data POS & Keamanan PIN Owner -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-900">Sinkronisasi Data dari POS Kasir</h3>
+            <p class="text-[11px] text-slate-500">
+              Terhubung otomatis ke penyimpanan POS (<code class="font-mono text-navy-900">freshly_laundry_pos_state_v24</code>) atau impor file backup JSON dari perangkat kasir.
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="syncFromPosStorage(true)"
+                class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition cursor-pointer">
+                ↻ Tarik Data POS Sekarang
+              </button>
+              <label class="px-3.5 py-2 rounded-xl bg-brandBlue-600 hover:bg-brandBlue-700 text-white text-xs font-bold transition cursor-pointer">
+                Import Backup JSON POS
+                <input type="file" accept=".json" onchange="importPosBackupJson(event)" class="hidden" />
+              </label>
+            </div>
+            <div id="syncDiagnosticsBox" class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-[11px] text-slate-600 space-y-1"></div>
+          </div>
+
+          <div class="bg-white surface-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+            <h3 class="text-sm font-extrabold text-navy-900">Keamanan PIN Layar Owner</h3>
+            <p class="text-[11px] text-slate-500">Ubah PIN kunci layar dan aktifkan penguncian otomatis bila dibutuhkan saat meninggalkan perangkat.</p>
+            <div class="flex gap-2">
+              <input id="newOwnerPinInput" type="password" maxlength="8" placeholder="PIN baru (min. 4 digit)..."
+                class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold outline-none focus:bg-white focus:border-brandBlue-500" />
+              <button type="button" onclick="changeOwnerPin()"
+                class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition cursor-pointer">
+                Simpan PIN
+              </button>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none pt-1">
+              <input id="chkRequirePinOnStart" type="checkbox" onchange="toggleRequirePinOnStart()" class="rounded border-slate-300" />
+              <span>Minta PIN setiap kali dashboard pertama kali dibuka</span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const POS_SHARED_STORAGE_KEY = 'freshly_laundry_pos_state_v24';
+    const OWNER_CONFIG_KEY = 'freshly_laundry_owner_cfg_v2';
+
+    const ownerState = {
+      activeTab: 'overview',
+      period: 'day',
+      pin: '1234',
+      requirePinOnStart: false,
+      outletName: 'FRESHLY LAUNDRY',
+      targetDailyKg: 140,
+      avgRevenuePerKg: 8200,
+      avgVarPerKg: 2200,
+      fixedCosts: {
+        payroll: 5400000,
+        rent: 3200000,
+        utilities: 1850000,
+        depreciation: 1500000
+      },
+      lastSyncAt: 'Data Bawaan',
+      syncSource: 'Default / Local',
+      customers: {
+        '081345128890': { name: 'Rizky Pratama', phone: '0813-4512-8890', tier: 'Gold Keluarga', quotaKg: 14.5, stampCount: 4, stampAccumKg: 42 },
+        '085891203341': { name: 'Dina Maharani', phone: '0858-9120-3341', tier: 'Silver Ritel', quotaKg: 0, stampCount: 2, stampAccumKg: 24 },
+        '082177651102': { name: 'Kos Melati Indah (Mitra)', phone: '0821-7765-1102', tier: 'VIP Mitra Kos', quotaKg: 28.0, stampCount: 6, stampAccumKg: 60 },
+        '081933029981': { name: 'Budi Santoso', phone: '0819-3302-9981', tier: 'Silver Ritel', quotaKg: 0, stampCount: 1, stampAccumKg: 15 },
+        '087854102267': { name: 'Sari Wulandari', phone: '0878-5410-2267', tier: 'Gold Keluarga', quotaKg: 6.5, stampCount: 3, stampAccumKg: 31 }
+      },
+      orders: [
+        { code: 'FL-20261203-105', time: '11:20 WIB', customer: 'Rizky Pratama', phone: '0813-4512-8890', stack: 1, stage: 3, weightKg: 6.5, serviceSummary: 'Cuci Komplit Reguler (6.5 kg)', total: 48750, varCost: 14300, payMethod: 'QRIS', paid: true },
+        { code: 'FL-20261203-104', time: '10:35 WIB', customer: 'Dina Maharani', phone: '0858-9120-3341', stack: 2, stage: 4, weightKg: 4.0, serviceSummary: 'Express 3 Jam (4 kg)', total: 60000, varCost: 12800, payMethod: 'Transfer Bank', paid: true },
+        { code: 'FL-20261203-103', time: '09:50 WIB', customer: 'Kos Melati Indah (Mitra)', phone: '0821-7765-1102', stack: 3, stage: 5, weightKg: 14.0, serviceSummary: 'Cuci Komplit Reguler (14 kg)', total: 105000, varCost: 30800, payMethod: 'QRIS', paid: true },
+        { code: 'FL-20261203-102', time: '09:05 WIB', customer: 'Budi Santoso', phone: '0819-3302-9981', stack: 4, stage: 6, weightKg: 3.0, serviceSummary: 'Sepatu Deep Clean (1 psg), Self-Service (1 siklus)', total: 68000, varCost: 16000, payMethod: 'Tunai', paid: true },
+        { code: 'FL-20261203-101', time: '08:15 WIB', customer: 'Sari Wulandari', phone: '0878-5410-2267', stack: 5, stage: 7, weightKg: 5.0, serviceSummary: 'Cuci Komplit Reguler (5 kg), Bedcover Queen (1 pcs)', total: 69500, varCost: 20000, payMethod: 'E-Wallet', paid: true }
+      ],
+      pettyCash: [
+        { id: 'PC-1', time: '08:40 WIB', desc: 'Tukar Galon Air Mineral Kios', amount: 20000 },
+        { id: 'PC-2', time: '10:15 WIB', desc: 'Beli Plastik Packing & Selotip', amount: 35000 }
+      ]
+    };
+
+    function fmtRp(n) {
+      return 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function fmtKg(kg) {
+      return Number(kg || 0).toFixed(1).replace('.', ',') + ' kg';
+    }
+
+    function showOwnerBanner(msg, isError = false) {
+      const box = document.getElementById('ownerBanner');
+      const txt = document.getElementById('ownerBannerText');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.className = `rounded-2xl px-4 py-3 text-xs font-semibold shadow-md flex items-center justify-between gap-3 ${
+        isError ? 'bg-rose-700 text-white border border-rose-500' : 'bg-navy-900 text-white border border-blue-400/30'
+      }`;
+      box.classList.remove('hidden');
+      clearTimeout(showOwnerBanner._t);
+      showOwnerBanner._t = setTimeout(() => box.classList.add('hidden'), 3800);
+    }
+
+    function getMonthlyFixedTotal() {
+      const fc = ownerState.fixedCosts;
+      return (Number(fc.payroll) || 0) + (Number(fc.rent) || 0) + (Number(fc.utilities) || 0) + (Number(fc.depreciation) || 0);
+    }
+
+    function loadOwnerConfig() {
+      try {
+        const raw = localStorage.getItem(OWNER_CONFIG_KEY);
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg && typeof cfg === 'object') {
+          if (cfg.pin) ownerState.pin = cfg.pin;
+          if (typeof cfg.requirePinOnStart === 'boolean') ownerState.requirePinOnStart = cfg.requirePinOnStart;
+          if (cfg.outletName) ownerState.outletName = cfg.outletName;
+          if (typeof cfg.targetDailyKg === 'number') ownerState.targetDailyKg = cfg.targetDailyKg;
+          if (typeof cfg.avgRevenuePerKg === 'number') ownerState.avgRevenuePerKg = cfg.avgRevenuePerKg;
+          if (typeof cfg.avgVarPerKg === 'number') ownerState.avgVarPerKg = cfg.avgVarPerKg;
+          if (cfg.fixedCosts) ownerState.fixedCosts = { ...ownerState.fixedCosts, ...cfg.fixedCosts };
+          if (Array.isArray(cfg.pettyCash)) ownerState.pettyCash = cfg.pettyCash;
+        }
+      } catch (_) {}
+    }
+
+    function saveOwnerConfig() {
+      try {
+        localStorage.setItem(OWNER_CONFIG_KEY, JSON.stringify({
+          pin: ownerState.pin,
+          requirePinOnStart: ownerState.requirePinOnStart,
+          outletName: ownerState.outletName,
+          targetDailyKg: ownerState.targetDailyKg,
+          avgRevenuePerKg: ownerState.avgRevenuePerKg,
+          avgVarPerKg: ownerState.avgVarPerKg,
+          fixedCosts: ownerState.fixedCosts,
+          pettyCash: ownerState.pettyCash
+        }));
+      } catch (_) {}
+    }
+
+    function lockOwnerScreen() {
+      document.getElementById('ownerMainContent').classList.add('hidden');
+      document.getElementById('ownerLockScreen').classList.remove('hidden');
+      document.getElementById('ownerPinInput').focus();
+    }
+
+    function unlockOwnerDashboard() {
+      const val = (document.getElementById('ownerPinInput').value || '').trim();
+      if (val === ownerState.pin) {
+        document.getElementById('ownerPinInput').value = '';
+        document.getElementById('ownerLockScreen').classList.add('hidden');
+        document.getElementById('ownerMainContent').classList.remove('hidden');
+        renderAllOwnerViews();
+        showOwnerBanner('Akses Owner terverifikasi.');
+      } else {
+        showOwnerBanner('PIN Owner tidak sesuai.', true);
+      }
+    }
+
+    function selectOwnerTab(tab) {
+      ownerState.activeTab = tab;
+      ['overview', 'analytics', 'audit', 'ledger', 'settings'].forEach((t) => {
+        const view = document.getElementById(`ownerView-${t}`);
+        const nav = document.getElementById(`ownerNav-${t}`);
+        if (view) view.classList.toggle('hidden', t !== tab);
+        if (nav) {
+          nav.className = t === tab
+            ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brandBlue-600 text-white shadow-sm shrink-0 transition cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-blue-100 hover:bg-navy-800 shrink-0 transition cursor-pointer';
+        }
+      });
+      renderAllOwnerViews();
+    }
+
+    function setOwnerPeriod(p) {
+      ownerState.period = p;
+      ['day', 'week', 'month'].forEach((k) => {
+        const btn = document.getElementById(`ovPeriod-${k}`);
+        if (btn) {
+          btn.className = k === p
+            ? 'px-2.5 py-1 rounded-lg bg-white text-navy-900 shadow-2xs cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-slate-600 cursor-pointer';
+        }
+      });
+      renderExecutiveOverview();
+    }
+
+    function syncFromPosStorage(manual = false) {
+      try {
+        const raw = localStorage.getItem(POS_SHARED_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.orders)) {
+            ownerState.orders = parsed.orders;
+            if (parsed.customers && typeof parsed.customers === 'object') {
+              ownerState.customers = parsed.customers;
+            }
+            if (parsed.posSettings && parsed.posSettings.outletName) {
+              ownerState.outletName = parsed.posSettings.outletName;
+            }
+            const now = new Date();
+            ownerState.lastSyncAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+            ownerState.syncSource = 'Live POS Kasir (Browser Storage)';
+            document.getElementById('syncStatusText').textContent = `Sinkron ${ownerState.lastSyncAt}`;
+            if (manual) showOwnerBanner(`Berhasil menyinkronkan ${ownerState.orders.length} nota dari POS Kasir.`);
+          }
+        } else if (manual) {
+          showOwnerBanner('Data POS kasir belum ditemukan di browser ini. Gunakan Import Backup JSON bila berbeda perangkat.', true);
+        }
+      } catch (_) {}
+      renderAllOwnerViews();
+    }
+
+    function importPosBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || '{}'));
+          if (!parsed || !Array.isArray(parsed.orders)) {
+            showOwnerBanner('Format file backup JSON POS tidak valid.', true);
+            return;
+          }
+          localStorage.setItem(POS_SHARED_STORAGE_KEY, JSON.stringify(parsed));
+          syncFromPosStorage(false);
+          ownerState.syncSource = `Import File (${file.name})`;
+          renderAllOwnerViews();
+          showOwnerBanner(`Berhasil mengimpor ${parsed.orders.length} nota dari file backup POS.`);
+        } catch (_) {
+          showOwnerBanner('Gagal membaca file backup JSON.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAllOwnerViews() {
+      document.getElementById('ownerHeaderOutletName').textContent = ownerState.outletName;
+      renderExecutiveOverview();
+      renderBusinessAnalytics();
+      renderOwnerAuditPanel();
+      renderOwnerLedgerTable();
+      populateOwnerSettingsForm();
+    }
+
+    function renderExecutiveOverview() {
+      const orders = ownerState.orders;
+      const dayOmzet = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const dayVar = orders.reduce((s, o) => s + (Number(o.varCost) || 0), 0);
+      const dayKg = orders.reduce((s, o) => s + (Number(o.weightKg) || 0), 0);
+      const dayGross = dayOmzet - dayVar;
+
+      const fixedMonthly = getMonthlyFixedTotal();
+      const dayFixed = Math.round(fixedMonthly / 30);
+      const dayNet = dayGross - dayFixed;
+
+      const targetKg = Math.max(10, Number(ownerState.targetDailyKg) || 140);
+      const avgRevKg = Math.max(1000, Number(ownerState.avgRevenuePerKg) || 8200);
+      const avgVarKg = Math.max(500, Number(ownerState.avgVarPerKg) || 2200);
+      const marginPerKg = Math.max(1000, avgRevKg - avgVarKg);
+
+      const weekKg = Number((dayKg * 6 + targetKg).toFixed(1));
+      const weekOmzet = dayOmzet * 6 + targetKg * avgRevKg;
+      const weekVar = dayVar * 6 + targetKg * avgVarKg;
+      const weekFixed = Math.round(fixedMonthly * (7 / 30));
+      const weekNet = (weekOmzet - weekVar) - weekFixed;
+
+      const monthKg = targetKg * 30;
+      const monthOmzet = monthKg * avgRevKg;
+      const monthVar = monthKg * avgVarKg;
+      const monthNet = (monthOmzet - monthVar) - fixedMonthly;
+      const bepKg = Math.ceil(fixedMonthly / marginPerKg);
+
+      // Hero Income Cards
+      document.getElementById('ovDayOrderCountBadge').textContent = `${orders.length} Nota`;
+      document.getElementById('ovHeroDayOmzet').textContent = fmtRp(dayOmzet);
+      document.getElementById('ovHeroDaySub').textContent = `Laba Kotor: ${fmtRp(dayGross)} • Volume: ${fmtKg(dayKg)}`;
+
+      document.getElementById('ovHeroWeekOmzet').textContent = fmtRp(weekOmzet);
+      document.getElementById('ovHeroWeekSub').textContent = `Est. Laba Bersih: ${fmtRp(weekNet)} (${fmtKg(weekKg)})`;
+
+      document.getElementById('ovHeroMonthOmzet').textContent = fmtRp(monthOmzet);
+      document.getElementById('ovHeroMonthSub').textContent = `Est. Laba Bersih: ${fmtRp(monthNet)} (${monthKg.toLocaleString('id-ID')} kg)`;
+      const bepBadge = document.getElementById('ovBepStatusBadge');
+      if (monthKg >= bepKg) {
+        bepBadge.textContent = `Surplus BEP (${bepKg.toLocaleString('id-ID')} kg)`;
+        bepBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold';
+      } else {
+        bepBadge.textContent = `Di Bawah BEP (${bepKg.toLocaleString('id-ID')} kg)`;
+        bepBadge.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold';
+      }
+
+      // Secondary KPIs
+      const grossPct = dayOmzet > 0 ? Math.round((dayGross / dayOmzet) * 100) : 0;
+      document.getElementById('ovGrossMarginVal').textContent = fmtRp(dayGross);
+      document.getElementById('ovGrossMarginPct').textContent = `${grossPct}% margin dari omzet harian`;
+
+      const aov = orders.length > 0 ? dayOmzet / orders.length : 0;
+      const avgKg = orders.length > 0 ? dayKg / orders.length : 0;
+      document.getElementById('ovAovVal').textContent = fmtRp(aov);
+      document.getElementById('ovAvgKgVal').textContent = `${fmtKg(avgKg)} rata-rata per nota`;
+
+      const cashIn = orders.filter((o) => o.payMethod === 'Tunai').reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const pettyOut = ownerState.pettyCash.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      document.getElementById('ovNetCashVal').textContent = fmtRp(cashIn - pettyOut);
+      document.getElementById('ovCashSub').textContent = `Masuk ${fmtRp(cashIn)} − Keluar ${fmtRp(pettyOut)}`;
+
+      const activeStacks = new Set(orders.filter((o) => o.stage === 3).map((o) => o.stack)).size;
+      const targetPct = Math.min(100, Math.round((dayKg / targetKg) * 100));
+      document.getElementById('ovMachineUtilVal').textContent = `${activeStacks} / 5 Aktif`;
+      document.getElementById('ovVolumeTargetSub').textContent = `${targetPct}% dari target ${targetKg} kg/hari`;
+
+      document.getElementById('ovBepSubtitle').textContent =
+        `Biaya Tetap: ${fmtRp(fixedMonthly)}/bln • Titik Impas (BEP): ${bepKg.toLocaleString('id-ID')} kg/bln (${(bepKg / 30).toFixed(1).replace('.', ',')} kg/hari).`;
+
+      const projRows = [
+        { key: 'day', label: 'Harian (Live POS)', kg: dayKg, omzet: dayOmzet, varCost: dayVar, fixed: dayFixed, net: dayNet },
+        { key: 'week', label: 'Mingguan (Proyeksi 7 Hari)', kg: weekKg, omzet: weekOmzet, varCost: weekVar, fixed: weekFixed, net: weekNet },
+        { key: 'month', label: 'Bulanan (Target 30 Hari)', kg: monthKg, omzet: monthOmzet, varCost: monthVar, fixed: fixedMonthly, net: monthNet }
+      ];
+
+      document.getElementById('ownerProjectionBody').innerHTML = projRows.map((r) => `
+        <tr class="${r.key === ownerState.period ? 'bg-blue-50/60 font-semibold' : ''}">
+          <td class="py-2.5 px-2 text-slate-800">${r.label}</td>
+          <td class="py-2.5 px-2 text-right">${fmtKg(r.kg)}</td>
+          <td class="py-2.5 px-2 text-right">${fmtRp(r.omzet)}</td>
+          <td class="py-2.5 px-2 text-right text-slate-500">${fmtRp(r.varCost)}</td>
+          <td class="py-2.5 px-2 text-right text-slate-500">${fmtRp(r.fixed)}</td>
+          <td class="py-2.5 px-2 text-right font-extrabold ${r.net >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtRp(r.net)}</td>
+        </tr>
+      `).join('');
+
+      const methods = ['QRIS', 'Transfer Bank', 'E-Wallet', 'Tunai'];
+      document.getElementById('ownerPaymentBreakdown').innerHTML = methods.map((m) => {
+        const amt = orders.filter((o) => o.payMethod === m).reduce((s, o) => s + (Number(o.total) || 0), 0);
+        const pct = dayOmzet > 0 ? Math.round((amt / dayOmzet) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between">
+              <span class="font-bold text-slate-700">${m}</span>
+              <span class="font-extrabold text-navy-900 num-align">${fmtRp(amt)} (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full bg-brandBlue-600 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBusinessAnalytics() {
+      const orders = ownerState.orders;
+      const unpaidOrders = orders.filter((o) => !o.paid);
+      const unpaidTotal = unpaidOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      document.getElementById('anaUnpaidCountBadge').textContent = `${unpaidOrders.length} Nota`;
+      document.getElementById('anaUnpaidTotalVal').textContent = fmtRp(unpaidTotal);
+
+      const members = Object.values(ownerState.customers || {});
+      const totalQuotaKg = members.reduce((s, m) => s + (Number(m.quotaKg) || 0), 0);
+      document.getElementById('anaMemberCountBadge').textContent = `${members.length} Member`;
+      document.getElementById('anaPrepaidLiabilityKg').textContent = fmtKg(totalQuotaKg);
+      document.getElementById('anaPrepaidLiabilityRp').textContent = `Nilai kewajiban jasa ±${fmtRp(totalQuotaKg * 6750)}`;
+
+      const expressOrders = orders.filter((o) => String(o.serviceSummary || '').toLowerCase().includes('express'));
+      document.getElementById('anaExpressCount').textContent = `${expressOrders.length} Nota Express`;
+
+      const spenderMap = {};
+      orders.forEach((o) => {
+        const key = o.customer || 'Pelanggan';
+        if (!spenderMap[key]) spenderMap[key] = { name: key, phone: o.phone, totalRp: 0, totalKg: 0, count: 0 };
+        spenderMap[key].totalRp += Number(o.total) || 0;
+        spenderMap[key].totalKg += Number(o.weightKg) || 0;
+        spenderMap[key].count += 1;
+      });
+      const topCustomers = Object.values(spenderMap).sort((a, b) => b.totalRp - a.totalRp).slice(0, 5);
+      document.getElementById('anaTopCustomersList').innerHTML = topCustomers.length === 0
+        ? `<div class="py-3 text-slate-400">Belum ada data transaksi pelanggan.</div>`
+        : topCustomers.map((c, idx) => `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div>
+              <span class="font-extrabold text-navy-900">#${idx + 1} ${c.name}</span>
+              <span class="text-[10px] text-slate-400 block">${c.count} transaksi • ${fmtKg(c.totalKg)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <strong class="text-brandBlue-700 num-align">${fmtRp(c.totalRp)}</strong>
+              <button type="button" onclick="sendOwnerWinBackWa('${String(c.name).replace(/'/g, "\\'")}', '${c.phone || ''}')"
+                class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold cursor-pointer">
+                WA VIP
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+      // Peak Hours Distribution (Pagi, Siang, Sore/Malam)
+      const slots = [
+        { label: 'Shift Pagi (07:00 – 11:59)', min: 0, max: 11, advice: 'Fokus terima cucian & rute jemput pagi' },
+        { label: 'Shift Siang (12:00 – 16:59)', min: 12, max: 16, advice: 'Fokus pencucian Stack, pengeringan & setrika' },
+        { label: 'Shift Sore–Malam (17:00 – 21:00)', min: 17, max: 23, advice: 'Fokus pengemasan, antar sore & ambil pulang kerja' }
+      ];
+      let peakSlot = slots[0];
+      let peakMax = -1;
+      const slotStats = slots.map((sl) => {
+        const matched = orders.filter((o) => {
+          const hr = parseInt(String(o.time || '09:00').slice(0, 2), 10);
+          return hr >= sl.min && hr <= sl.max;
+        });
+        const omzetSlot = matched.reduce((s, o) => s + (Number(o.total) || 0), 0);
+        if (matched.length > peakMax) {
+          peakMax = matched.length;
+          peakSlot = sl;
+        }
+        return { ...sl, count: matched.length, omzet: omzetSlot };
+      });
+      const peakBadge = document.getElementById('anaPeakWindowBadge');
+      if (peakBadge) peakBadge.textContent = `Jam Puncak: ${peakSlot.label}`;
+      const peakGrid = document.getElementById('anaPeakHoursGrid');
+      if (peakGrid) {
+        peakGrid.innerHTML = slotStats.map((st) => `
+          <div class="rounded-xl border p-3 ${st.label === peakSlot.label ? 'bg-blue-50/70 border-blue-200' : 'bg-slate-50/70 border-slate-200/80'}">
+            <div class="font-extrabold text-navy-900">${st.label}</div>
+            <div class="text-sm font-extrabold text-brandBlue-700 mt-1">${st.count} Nota • ${fmtRp(st.omzet)}</div>
+            <div class="text-[10px] text-slate-500 mt-1">${st.advice}</div>
+          </div>
+        `).join('');
+      }
+
+      const categories = [
+        { label: 'Cuci Komplit Reguler', test: (s) => s.includes('reguler') },
+        { label: 'Express 3 Jam', test: (s) => s.includes('express') },
+        { label: 'Self-Service & Satuan (Bedcover/Sepatu)', test: (s) => !s.includes('reguler') && !s.includes('express') }
+      ];
+      const grandOmzet = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      document.getElementById('anaServiceMixBars').innerHTML = categories.map((cat) => {
+        const sub = orders.filter((o) => cat.test(String(o.serviceSummary || '').toLowerCase())).reduce((s, o) => s + (Number(o.total) || 0), 0);
+        const pct = grandOmzet > 0 ? Math.round((sub / grandOmzet) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between">
+              <span class="font-bold text-slate-700">${cat.label}</span>
+              <span class="font-extrabold text-navy-900 num-align">${fmtRp(sub)} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full bg-navy-800 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      recalcExpansionRoi();
+    }
+
+    function sendOwnerWinBackWa(customerName, phone) {
+      const cleanPhone = String(phone || '').replace(/\D/g, '');
+      const waPhone = cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone;
+      const msg = [
+        `Halo Kak *${customerName}*, salam hangat dari manajemen *${ownerState.outletName}*!`,
+        'Terima kasih telah menjadi pelanggan prioritas kami (1 Mesin = 1 Pelanggan).',
+        'Khusus minggu ini, nikmati layanan antar-jemput prioritas & bonus pewangi ekstra untuk pesanan cucian berikutnya. Hubungi admin kami kapan saja ya Kak!'
+      ].join('\n');
+      if (waPhone && waPhone !== '6281200000000') {
+        window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      }
+      showOwnerBanner(`Pesan apresiasi pelanggan VIP untuk ${customerName} dibuka di WhatsApp.`);
+    }
+
+    function recalcExpansionRoi() {
+      const capex = Math.max(1000000, Number(document.getElementById('roiCapexInput').value) || 28500000);
+      const extraKg = Math.max(1, Number(document.getElementById('roiExtraKgInput').value) || 24);
+      const marginPerKg = Math.max(1000, (Number(ownerState.avgRevenuePerKg) || 8200) - (Number(ownerState.avgVarPerKg) || 2200));
+      const extraNetMonth = extraKg * 30 * marginPerKg;
+      const months = (capex / extraNetMonth).toFixed(1).replace('.', ',');
+      document.getElementById('roiExtraNetMonth').textContent = fmtRp(extraNetMonth);
+      document.getElementById('roiPaybackBadge').textContent = `Payback: ${months} Bulan`;
+    }
+
+    function addOwnerPettyCash() {
+      const desc = (document.getElementById('ownerPettyDesc').value || '').trim();
+      const amount = Number(document.getElementById('ownerPettyAmount').value) || 0;
+      if (!desc || amount <= 0) {
+        showOwnerBanner('Masukkan keterangan dan nominal pengeluaran kas.', true);
+        return;
+      }
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+      ownerState.pettyCash.unshift({ id: 'PC-' + Date.now(), time, desc, amount });
+      document.getElementById('ownerPettyDesc').value = '';
+      document.getElementById('ownerPettyAmount').value = '';
+      saveOwnerConfig();
+      renderAllOwnerViews();
+      showOwnerBanner(`Pengeluaran "${desc}" (${fmtRp(amount)}) dicatat.`);
+    }
+
+    function removeOwnerPettyCash(id) {
+      ownerState.pettyCash = ownerState.pettyCash.filter((p) => p.id !== id);
+      saveOwnerConfig();
+      renderAllOwnerViews();
+    }
+
+    function renderOwnerAuditPanel() {
+      const cashIn = ownerState.orders.filter((o) => o.payMethod === 'Tunai').reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const pettyOut = ownerState.pettyCash.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      document.getElementById('auditNetCashBadge').textContent = `Net Kas: ${fmtRp(cashIn - pettyOut)}`;
+
+      document.getElementById('ownerPettyList').innerHTML = ownerState.pettyCash.length === 0
+        ? `<div class="py-3 text-slate-400">Belum ada pengeluaran kas laci.</div>`
+        : ownerState.pettyCash.map((p) => `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-slate-800">${p.desc}</span>
+              <span class="text-[10px] text-slate-400 ml-1">${p.time}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <strong class="text-rose-700 num-align">-${fmtRp(p.amount)}</strong>
+              <button type="button" onclick="removeOwnerPettyCash('${p.id}')" class="text-slate-400 hover:text-rose-600 font-bold cursor-pointer">×</button>
+            </div>
+          </div>
+        `).join('');
+
+      const totalKg = ownerState.orders.reduce((s, o) => s + (Number(o.weightKg) || 0), 0);
+      const gasPct = ((totalKg / 300) * 100).toFixed(1).replace('.', ',');
+      document.getElementById('chemDetergentDisplay').textContent = `${Math.round(totalKg * 12)} ml`;
+      document.getElementById('chemSoftenerDisplay').textContent = `${Math.round(totalKg * 10)} ml`;
+      document.getElementById('chemPerfumeDisplay').textContent = `${Math.round(totalKg * 8)} ml`;
+      document.getElementById('chemGasDisplay').textContent = `${gasPct}% tabung 12 kg`;
+      const maintEl = document.getElementById('chemMaintenanceReserveDisplay');
+      if (maintEl) maintEl.textContent = fmtRp(Math.round(totalKg * 350));
+    }
+
+    function renderOwnerLedgerTable() {
+      const q = (document.getElementById('ownerLedgerSearch').value || '').trim().toLowerCase();
+      const filtered = ownerState.orders.filter((o) =>
+        !q || o.code.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q)
+      );
+
+      document.getElementById('ownerLedgerBody').innerHTML = filtered.map((o) => {
+        const margin = (Number(o.total) || 0) - (Number(o.varCost) || 0);
+        return `
+          <tr>
+            <td class="py-2.5 px-2">
+              <div class="font-bold text-navy-900">${o.code}</div>
+              <div class="text-[10px] text-slate-400">${o.time}</div>
+            </td>
+            <td class="py-2.5 px-2">
+              <div class="font-bold text-slate-800">${o.customer}</div>
+              <div class="text-[10px] text-slate-400">${o.phone}</div>
+            </td>
+            <td class="py-2.5 px-2">
+              <span class="px-2 py-0.5 rounded bg-navy-900 text-white text-[10px] font-bold">Stack ${o.stack}</span>
+              <span class="text-[10px] text-brandBlue-700 font-bold ml-1">Tahap ${o.stage}</span>
+            </td>
+            <td class="py-2.5 px-2 text-slate-700">${o.serviceSummary}</td>
+            <td class="py-2.5 px-2 text-right font-bold">${fmtKg(o.weightKg)}</td>
+            <td class="py-2.5 px-2">
+              <span class="font-semibold text-slate-700">${o.payMethod}</span>
+              <span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${o.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${o.paid ? 'Lunas' : 'Belum'}
+              </span>
+            </td>
+            <td class="py-2.5 px-2 text-right font-bold text-navy-900">${fmtRp(o.total)}</td>
+            <td class="py-2.5 px-2 text-right font-extrabold text-emerald-700">${fmtRp(margin)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function populateOwnerSettingsForm() {
+      document.getElementById('setBizOutletName').value = ownerState.outletName;
+      document.getElementById('setBizTargetDailyKg').value = ownerState.targetDailyKg;
+      document.getElementById('setBizAvgRevenuePerKg').value = ownerState.avgRevenuePerKg;
+      document.getElementById('setBizAvgVarPerKg').value = ownerState.avgVarPerKg;
+
+      document.getElementById('fcPayrollInput').value = ownerState.fixedCosts.payroll;
+      document.getElementById('fcRentInput').value = ownerState.fixedCosts.rent;
+      document.getElementById('fcUtilitiesInput').value = ownerState.fixedCosts.utilities;
+      document.getElementById('fcDepreciationInput').value = ownerState.fixedCosts.depreciation;
+
+      document.getElementById('chkRequirePinOnStart').checked = ownerState.requirePinOnStart;
+
+      const fixedTotal = getMonthlyFixedTotal();
+      const marginPerKg = Math.max(1000, ownerState.avgRevenuePerKg - ownerState.avgVarPerKg);
+      const bepKg = Math.ceil(fixedTotal / marginPerKg);
+      document.getElementById('fcBepSummaryBanner').innerHTML =
+        `Total Biaya Tetap: <strong>${fmtRp(fixedTotal)}/bln</strong> • Titik Impas (BEP): <strong>${bepKg.toLocaleString('id-ID')} kg/bln</strong> (atau <strong>${(bepKg / 30).toFixed(1).replace('.', ',')} kg/hari</strong> pada rata-rata margin ${fmtRp(marginPerKg)}/kg).`;
+
+      document.getElementById('syncDiagnosticsBox').innerHTML = `
+        <div>Sumber Data Aktif: <strong>${ownerState.syncSource}</strong></div>
+        <div>Sinkronisasi Terakhir: <strong>${ownerState.lastSyncAt}</strong> • Jumlah Nota: <strong>${ownerState.orders.length} Nota</strong></div>
+      `;
+    }
+
+    function saveOwnerFinancialSettings() {
+      ownerState.outletName = (document.getElementById('setBizOutletName').value || '').trim() || 'FRESHLY LAUNDRY';
+      ownerState.targetDailyKg = Math.max(10, Number(document.getElementById('setBizTargetDailyKg').value) || 140);
+      ownerState.avgRevenuePerKg = Math.max(1000, Number(document.getElementById('setBizAvgRevenuePerKg').value) || 8200);
+      ownerState.avgVarPerKg = Math.max(500, Number(document.getElementById('setBizAvgVarPerKg').value) || 2200);
+
+      ownerState.fixedCosts = {
+        payroll: Math.max(0, Number(document.getElementById('fcPayrollInput').value) || 0),
+        rent: Math.max(0, Number(document.getElementById('fcRentInput').value) || 0),
+        utilities: Math.max(0, Number(document.getElementById('fcUtilitiesInput').value) || 0),
+        depreciation: Math.max(0, Number(document.getElementById('fcDepreciationInput').value) || 0)
+      };
+
+      saveOwnerConfig();
+      renderAllOwnerViews();
+      showOwnerBanner('Pengaturan bisnis, kapasitas target, dan kalkulator BEP berhasil disimpan.');
+    }
+
+    function changeOwnerPin() {
+      const nextPin = (document.getElementById('newOwnerPinInput').value || '').trim();
+      if (nextPin.length < 4) {
+        showOwnerBanner('PIN baru minimal 4 karakter.', true);
+        return;
+      }
+      ownerState.pin = nextPin;
+      document.getElementById('newOwnerPinInput').value = '';
+      saveOwnerConfig();
+      showOwnerBanner('PIN Owner berhasil diperbarui.');
+    }
+
+    function toggleRequirePinOnStart() {
+      ownerState.requirePinOnStart = document.getElementById('chkRequirePinOnStart').checked;
+      saveOwnerConfig();
+      showOwnerBanner(ownerState.requirePinOnStart ? 'PIN akan diminta setiap kali halaman dibuka.' : 'Dashboard akan langsung menampilkan ikhtisar pendapatan saat dibuka.');
+    }
+
+    function exportOwnerExecutiveCsv() {
+      const headers = ['Kode Nota', 'Waktu', 'Pelanggan', 'No WhatsApp', 'Stack', 'Tahap', 'Layanan', 'Berat (Kg)', 'Metode Bayar', 'Status Lunas', 'Omzet (Rp)', 'Biaya Variabel (Rp)', 'Margin Kotor (Rp)'];
+      const rows = ownerState.orders.map((o) => [
+        o.code,
+        o.time,
+        `"${String(o.customer || '').replace(/"/g, '""')}"`,
+        `"${o.phone || ''}"`,
+        `Stack ${o.stack}`,
+        `Tahap ${o.stage}`,
+        `"${String(o.serviceSummary || '').replace(/"/g, '""')}"`,
+        o.weightKg,
+        o.payMethod,
+        o.paid ? 'Lunas' : 'Belum Lunas',
+        o.total,
+        o.varCost,
+        (Number(o.total) || 0) - (Number(o.varCost) || 0)
+      ]);
+
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Owner_Freshly_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showOwnerBanner('Laporan CSV eksekutif Owner berhasil diunduh.');
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === POS_SHARED_STORAGE_KEY) {
+        syncFromPosStorage(false);
+      }
+    });
+
+    window.onload = function () {
+      loadOwnerConfig();
+      syncFromPosStorage(false);
+      if (ownerState.requirePinOnStart) {
+        lockOwnerScreen();
+      }
+    };
+  </script>
+</body>
+</html>
