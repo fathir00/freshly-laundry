@@ -117,18 +117,20 @@
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm sm:text-base font-extrabold tracking-wide text-white uppercase">FRESHLY LAUNDRY</span>
+              <span id="headerOutletTitle" class="text-sm sm:text-base font-extrabold tracking-wide text-white uppercase">FRESHLY LAUNDRY</span>
               <span class="px-2 py-0.5 rounded-full bg-navy-950/75 border border-white/15 text-[10px] font-bold text-blue-100">
-                POS &amp; Tracker v2.4
+                POS Multi-Cabang v2.5
               </span>
             </div>
-            <p class="text-[11px] text-blue-100/90 italic leading-tight">Fresh Every Wear.</p>
+            <p id="headerBranchSubtitle" class="text-[11px] text-blue-100/90 italic leading-tight">Cabang 01 • Fresh Every Wear.</p>
           </div>
         </div>
 
-        <span id="headerRoleIndicator" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-navy-950/60 border border-white/15 text-[11px] font-semibold text-blue-100">
-          Admin Outlet
-        </span>
+        <div class="flex items-center gap-2">
+          <select id="headerBranchSelector" onchange="switchActiveBranch(this.value)" aria-label="Pilih Cabang Outlet"
+            class="rounded-xl bg-navy-950/80 border border-white/20 px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-blue-400 cursor-pointer">
+          </select>
+        </div>
       </div>
 
       <!-- Navigation Tabs -->
@@ -172,17 +174,9 @@
             <h2 class="text-sm font-extrabold text-navy-900">Data Pelanggan &amp; Program Loyalitas</h2>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="fillSampleCustomer('kos')"
-              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">
-              + Contoh Kos
-            </button>
-            <button type="button" onclick="fillSampleCustomer('keluarga')"
-              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">
-              + Contoh Keluarga
-            </button>
             <button type="button" onclick="resetDemoDatabase()"
-              class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition cursor-pointer" title="Reset penyimpanan lokal ke data awal">
-              Reset Data
+              class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition cursor-pointer" title="Bersihkan cache lokal dan tarik ulang dari Google Sheets">
+              Bersihkan Cache Lokal
             </button>
           </div>
         </div>
@@ -607,15 +601,21 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <label for="setOutletName" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Outlet Laundry</label>
+            <label for="setOutletCode" class="block text-[11px] font-bold text-slate-700 mb-1">Kode Cabang Aktif (CBG-01 s.d. CBG-20)</label>
+            <select id="setOutletCode" onchange="switchActiveBranch(this.value)"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 font-bold text-navy-900 outline-none focus:bg-white focus:border-brandBlue-500">
+            </select>
+          </div>
+          <div>
+            <label for="setOutletName" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Outlet / Cabang</label>
             <input id="setOutletName" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 font-semibold text-slate-800 outline-none focus:bg-white focus:border-brandBlue-500" />
           </div>
           <div>
-            <label for="setOutletPhone" class="block text-[11px] font-bold text-slate-700 mb-1">Nomor WhatsApp Admin Outlet</label>
+            <label for="setOutletPhone" class="block text-[11px] font-bold text-slate-700 mb-1">Nomor WhatsApp Admin Cabang</label>
             <input id="setOutletPhone" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 font-semibold text-slate-800 outline-none focus:bg-white focus:border-brandBlue-500" />
           </div>
-          <div class="sm:col-span-2">
-            <label for="setOutletAddress" class="block text-[11px] font-bold text-slate-700 mb-1">Alamat &amp; Jam Operasional Outlet</label>
+          <div>
+            <label for="setOutletAddress" class="block text-[11px] font-bold text-slate-700 mb-1">Alamat &amp; Jam Operasional Cabang</label>
             <input id="setOutletAddress" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 font-medium text-slate-800 outline-none focus:bg-white focus:border-brandBlue-500" />
           </div>
           <div class="sm:col-span-2">
@@ -850,15 +850,16 @@
       serviceFilter: 'all',
       selectedStack: 1,
       payMethod: 'QRIS',
-      quotaKg: 14.5,
-      stampCount: 4,
-      stampAccumKg: 42,
-      nextNoteSeq: 106,
+      quotaKg: 0,
+      stampCount: 0,
+      stampAccumKg: 0,
+      nextNoteSeq: 101,
       trackerLang: 'id_pro',
       waSentCount: 0,
       waLogs: [],
       posSettings: {
-        outletName: 'FRESHLY LAUNDRY',
+        outletId: 'CBG-01',
+        outletName: 'FRESHLY LAUNDRY — Cabang 01',
         outletPhone: '0812-8800-4411',
         outletAddress: 'Jl. Raya Outlet Freshly Laundry • Buka 07.00–21.00 WIB',
         receiptGuarantee: 'Garansi Kepuasan 100%: Kurang rapi atau kurang wangi? Klaim setrika ulang / parfum ulang GRATIS maksimal 24 jam setelah diterima.',
@@ -867,120 +868,86 @@
         zone2Fee: 12000,
         zone2FreeKg: 12
       },
-      customers: {
-        '081345128890': { name: 'Rizky Pratama', phone: '0813-4512-8890', tier: 'Gold Keluarga', quotaKg: 14.5, stampCount: 4, stampAccumKg: 42 },
-        '085891203341': { name: 'Dina Maharani', phone: '0858-9120-3341', tier: 'Silver Ritel', quotaKg: 0, stampCount: 2, stampAccumKg: 24 },
-        '082177651102': { name: 'Kos Melati Indah (Mitra)', phone: '0821-7765-1102', tier: 'VIP Mitra Kos', quotaKg: 28.0, stampCount: 6, stampAccumKg: 60 },
-        '081933029981': { name: 'Budi Santoso', phone: '0819-3302-9981', tier: 'Silver Ritel', quotaKg: 0, stampCount: 1, stampAccumKg: 15 },
-        '087854102267': { name: 'Sari Wulandari', phone: '0878-5410-2267', tier: 'Gold Keluarga', quotaKg: 6.5, stampCount: 3, stampAccumKg: 31 }
-      },
-      cart: [
-        { id: 'reguler', name: 'Cuci Komplit Reguler', price: 7500, qty: 3.0, unit: 'kg', isWeight: true, varCost: 6600 }
-      ],
-      orders: [
-        {
-          code: 'FL-20261203-105',
-          time: '11:20 WIB',
-          customer: 'Rizky Pratama',
-          phone: '0813-4512-8890',
-          stack: 1,
-          stage: 3,
-          weightKg: 6.5,
-          address: 'Ambil sendiri di kios',
-          serviceSummary: 'Cuci Komplit Reguler (6.5 kg)',
-          items: [{ name: 'Cuci Komplit Reguler', qty: 6.5, unit: 'kg', price: 7500 }],
-          shippingFee: 0,
-          total: 48750,
-          varCost: 14300,
-          payMethod: 'QRIS',
-          paid: true,
-          waHistory: []
-        },
-        {
-          code: 'FL-20261203-104',
-          time: '10:35 WIB',
-          customer: 'Dina Maharani',
-          phone: '0858-9120-3341',
-          stack: 2,
-          stage: 4,
-          weightKg: 4.0,
-          address: 'Zona 1 (<2 km) Jl. Margonda Gg. Melati',
-          serviceSummary: 'Express 3 Jam (4 kg)',
-          items: [{ name: 'Express 3 Jam', qty: 4.0, unit: 'kg', price: 13500 }],
-          shippingFee: 6000,
-          total: 60000,
-          varCost: 12800,
-          payMethod: 'Transfer Bank',
-          paid: true,
-          waHistory: []
-        },
-        {
-          code: 'FL-20261203-103',
-          time: '09:50 WIB',
-          customer: 'Kos Melati Indah (Mitra)',
-          phone: '0821-7765-1102',
-          stack: 3,
-          stage: 5,
-          weightKg: 14.0,
-          address: 'Zona 2 (2–4 km) Kos Melati Blok C',
-          serviceSummary: 'Cuci Komplit Reguler (14 kg)',
-          items: [{ name: 'Cuci Komplit Reguler', qty: 14.0, unit: 'kg', price: 7500 }],
-          shippingFee: 0,
-          total: 105000,
-          varCost: 30800,
-          payMethod: 'QRIS',
-          paid: true,
-          waHistory: []
-        },
-        {
-          code: 'FL-20261203-102',
-          time: '09:05 WIB',
-          customer: 'Budi Santoso',
-          phone: '0819-3302-9981',
-          stack: 4,
-          stage: 6,
-          weightKg: 3.0,
-          address: 'Zona 1 (<2 km) Rute Pagi',
-          serviceSummary: 'Sepatu Deep Clean (1 psg), Self-Service (1 siklus)',
-          items: [
-            { name: 'Sepatu Deep Clean / Putih / Suede', qty: 1, unit: 'pasang', price: 40000 },
-            { name: 'Self-Service (Cuci & Kering)', qty: 1, unit: 'siklus', price: 22000 }
-          ],
-          shippingFee: 6000,
-          total: 68000,
-          varCost: 16000,
-          payMethod: 'Tunai',
-          paid: true,
-          waHistory: []
-        },
-        {
-          code: 'FL-20261203-101',
-          time: '08:15 WIB',
-          customer: 'Sari Wulandari',
-          phone: '0878-5410-2267',
-          stack: 5,
-          stage: 7,
-          weightKg: 5.0,
-          address: 'Ambil sendiri di kios',
-          serviceSummary: 'Cuci Komplit Reguler (5 kg), Bedcover Queen (1 pcs)',
-          items: [
-            { name: 'Cuci Komplit Reguler', qty: 5.0, unit: 'kg', price: 7500 },
-            { name: 'Bedcover Queen / Double', qty: 1, unit: 'pcs', price: 32000 }
-          ],
-          shippingFee: 0,
-          total: 69500,
-          varCost: 20000,
-          payMethod: 'E-Wallet',
-          paid: true,
-          waHistory: []
-        }
-      ]
+      customers: {},
+      cart: [],
+      orders: []
     };
 
-    const STORAGE_KEY_V24 = 'freshly_laundry_pos_state_v24';
+    const BRANCH_REGISTRY = Array.from({ length: 20 }, (_, i) => {
+      const num = String(i + 1).padStart(2, '0');
+      return { id: `CBG-${num}`, defaultName: `FRESHLY LAUNDRY — Cabang ${num}` };
+    });
+
+    const ACTIVE_BRANCH_PREF_KEY = 'freshly_laundry_active_branch_id';
     const GSHEET_URL_KEY = 'freshly_laundry_gsheet_webapp_url';
     // Tempel URL Web App Google Apps Script (/exec) Anda di bawah ini agar otomatis terhubung di semua perangkat:
     const DEFAULT_GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/TEMPEL_URL_WEB_APP_ANDA_DI_SINI/exec';
+
+    function getActiveBranchId() {
+      return localStorage.getItem(ACTIVE_BRANCH_PREF_KEY) || 'CBG-01';
+    }
+
+    function getBranchStorageKey(branchId = getActiveBranchId()) {
+      return `freshly_laundry_pos_state_${branchId}`;
+    }
+
+    function initBranchSelectors() {
+      const headerSel = document.getElementById('headerBranchSelector');
+      const settingsSel = document.getElementById('setOutletCode');
+      const optionsHtml = BRANCH_REGISTRY.map((b) => `<option value="${b.id}">${b.id} • Cabang ${b.id.slice(-2)}</option>`).join('');
+      if (headerSel) {
+        headerSel.innerHTML = optionsHtml;
+        headerSel.value = getActiveBranchId();
+      }
+      if (settingsSel) {
+        settingsSel.innerHTML = optionsHtml;
+        settingsSel.value = getActiveBranchId();
+      }
+      updateHeaderBranchBranding();
+    }
+
+    function updateHeaderBranchBranding() {
+      const cfg = appState.posSettings;
+      const titleEl = document.getElementById('headerOutletTitle');
+      const subEl = document.getElementById('headerBranchSubtitle');
+      if (titleEl) titleEl.textContent = cfg.outletName || `FRESHLY LAUNDRY — ${cfg.outletId}`;
+      if (subEl) subEl.textContent = `${cfg.outletId} • Fresh Every Wear.`;
+    }
+
+    function switchActiveBranch(branchId) {
+      if (!branchId) return;
+      localStorage.setItem(ACTIVE_BRANCH_PREF_KEY, branchId);
+      // Reset state memori sebelum memuat cabang terpilih
+      appState.quotaKg = 0;
+      appState.stampCount = 0;
+      appState.stampAccumKg = 0;
+      appState.nextNoteSeq = 101;
+      appState.waSentCount = 0;
+      appState.waLogs = [];
+      appState.customers = {};
+      appState.cart = [];
+      appState.orders = [];
+      const reg = BRANCH_REGISTRY.find((b) => b.id === branchId);
+      appState.posSettings.outletId = branchId;
+      appState.posSettings.outletName = reg ? reg.defaultName : `FRESHLY LAUNDRY — ${branchId}`;
+
+      loadAppState();
+      initBranchSelectors();
+      renderCustomerSuggestions();
+      renderLoyaltyWidgets();
+      renderPosServiceCards();
+      renderStackSelector();
+      recalcPosNote();
+      if (appState.activeTab === 'tracker') renderTrackerView();
+      if (appState.activeTab === 'members') renderMembersView();
+      if (appState.activeTab === 'settings') renderPosSettingsView();
+
+      if (getGoogleSheetUrl()) {
+        pullFromGoogleSheets(true);
+      } else {
+        showBanner(`Beralih ke operasional ${appState.posSettings.outletName} (${branchId}).`);
+      }
+    }
 
     function normalizePhoneKey(raw) {
       return String(raw || '').replace(/\D/g, '');
@@ -1002,7 +969,7 @@
       localStorage.setItem(GSHEET_URL_KEY, url);
       const statusEl = document.getElementById('posCloudSyncStatus');
       if (url) {
-        if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700">Status Cloud: Terhubung ke Google Sheets</span>`;
+        if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700">Status Cloud (${getActiveBranchId()}): Terhubung ke Google Sheets</span>`;
         if (syncNow) pushToGoogleSheets(true);
       } else {
         if (statusEl) statusEl.textContent = 'Status Cloud: Mode Penyimpanan Lokal Browser';
@@ -1011,7 +978,10 @@
     }
 
     function buildPosSnapshot() {
+      const branchId = getActiveBranchId();
+      appState.posSettings.outletId = branchId;
       return {
+        outletId: branchId,
         quotaKg: appState.quotaKg,
         stampCount: appState.stampCount,
         stampAccumKg: appState.stampAccumKg,
@@ -1031,17 +1001,18 @@
         if (notify) showBanner('Masukkan URL Web App Google Sheets terlebih dahulu.', true);
         return;
       }
+      const branchId = getActiveBranchId();
       fetch(url, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'sync_pos_state', state: buildPosSnapshot() })
+        body: JSON.stringify({ action: 'sync_pos_state', outletId: branchId, state: buildPosSnapshot() })
       }).then(() => {
         const now = new Date();
         const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
         const statusEl = document.getElementById('posCloudSyncStatus');
-        if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700">Tersinkron ke Google Sheets (${t})</span>`;
-        if (notify) showBanner(`Data POS berhasil dikirim ke Google Sheets (${t}).`);
+        if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700">Cabang ${branchId} tersinkron ke Sheets (${t})</span>`;
+        if (notify) showBanner(`Data cabang ${branchId} berhasil dikirim ke Google Sheets (${t}).`);
       }).catch(() => {
         if (notify) showBanner('Gagal mengirim data ke Google Sheets. Periksa koneksi internet.', true);
       });
@@ -1053,21 +1024,26 @@
         if (notify) showBanner('Masukkan URL Web App Google Sheets terlebih dahulu.', true);
         return;
       }
+      const branchId = getActiveBranchId();
       try {
-        const res = await fetch(url);
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}outletId=${encodeURIComponent(branchId)}`);
         const data = await res.json();
-        if (data && data.status === 'ok' && data.posState) {
-          localStorage.setItem(STORAGE_KEY_V24, JSON.stringify(data.posState));
+        const branchState = (data && data.branches && data.branches[branchId]) ? data.branches[branchId] : data.posState;
+        if (data && data.status === 'ok' && branchState) {
+          localStorage.setItem(getBranchStorageKey(branchId), JSON.stringify(branchState));
           loadAppState();
+          updateHeaderBranchBranding();
           renderCustomerSuggestions();
           renderLoyaltyWidgets();
           renderPosServiceCards();
           renderStackSelector();
           recalcPosNote();
-          if (notify) showBanner('Database POS berhasil ditarik dari Google Sheets.');
+          if (appState.activeTab === 'tracker') renderTrackerView();
+          if (appState.activeTab === 'members') renderMembersView();
+          if (notify) showBanner(`Database cabang ${branchId} berhasil ditarik dari Google Sheets.`);
         } else if (notify) {
-          showBanner('Google Sheets masih kosong, mengirim data lokal pertama kali...');
-          pushToGoogleSheets(false);
+          showBanner(`Cabang ${branchId} siap digunakan di Google Sheets.`);
         }
       } catch (_) {
         if (notify) showBanner('Gagal mengambil data dari Google Sheets.', true);
@@ -1077,7 +1053,7 @@
     function saveAppState() {
       try {
         const snapshot = buildPosSnapshot();
-        localStorage.setItem(STORAGE_KEY_V24, JSON.stringify(snapshot));
+        localStorage.setItem(getBranchStorageKey(), JSON.stringify(snapshot));
         if (getGoogleSheetUrl()) {
           pushToGoogleSheets(false);
         }
@@ -1086,7 +1062,8 @@
 
     function loadAppState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_V24);
+        const branchId = getActiveBranchId();
+        const raw = localStorage.getItem(getBranchStorageKey(branchId));
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return;
@@ -1097,7 +1074,7 @@
         if (typeof parsed.waSentCount === 'number') appState.waSentCount = parsed.waSentCount;
         if (Array.isArray(parsed.waLogs)) appState.waLogs = parsed.waLogs;
         if (parsed.posSettings && typeof parsed.posSettings === 'object') {
-          appState.posSettings = { ...appState.posSettings, ...parsed.posSettings };
+          appState.posSettings = { ...appState.posSettings, ...parsed.posSettings, outletId: branchId };
         }
         if (parsed.servicePrices && typeof parsed.servicePrices === 'object') {
           POS_SERVICES.forEach((s) => {
@@ -1116,41 +1093,29 @@
     }
 
     function resetDemoDatabase() {
+      const branchId = getActiveBranchId();
       try {
-        localStorage.removeItem(STORAGE_KEY_V24);
+        localStorage.removeItem(getBranchStorageKey(branchId));
       } catch (_) {}
-      location.reload();
-    }
-
-    function renderCustomerSuggestions() {
-      const dl = document.getElementById('customerPhoneSuggestions');
-      if (!dl) return;
-      dl.innerHTML = Object.values(appState.customers)
-        .map((c) => `<option value="${c.phone}">${c.name} • Kuota ${fmtKg(c.quotaKg)}</option>`)
-        .join('');
-    }
-
-    function handleCustomerPhoneLookup() {
-      const phoneInput = document.getElementById('posCustomerPhone');
-      const nameInput = document.getElementById('posCustomerName');
-      const badge = document.getElementById('memberLookupBadge');
-      if (!phoneInput || !badge) return;
-
-      const key = normalizePhoneKey(phoneInput.value);
-      const member = appState.customers[key];
-      if (member) {
-        if (!nameInput.value.trim()) nameInput.value = member.name;
-        appState.quotaKg = member.quotaKg;
-        appState.stampCount = member.stampCount;
-        appState.stampAccumKg = member.stampAccumKg;
-        renderLoyaltyWidgets();
-        badge.innerHTML = `
-          <span>Member Terdaftar: <strong>${member.name}</strong> (${member.phone})</span>
-          <span>Sisa Kuota: <strong>${fmtKg(member.quotaKg)}</strong> • Stamp: <strong>${member.stampCount}/6</strong></span>
-        `;
-        badge.classList.remove('hidden');
+      appState.quotaKg = 0;
+      appState.stampCount = 0;
+      appState.stampAccumKg = 0;
+      appState.nextNoteSeq = 101;
+      appState.waSentCount = 0;
+      appState.waLogs = [];
+      appState.customers = {};
+      appState.cart = [];
+      appState.orders = [];
+      renderCustomerSuggestions();
+      renderLoyaltyWidgets();
+      renderStackSelector();
+      recalcPosNote();
+      renderTrackerView();
+      renderMembersView();
+      if (getGoogleSheetUrl()) {
+        pullFromGoogleSheets(true);
       } else {
-        badge.classList.add('hidden');
+        showBanner(`Cache lokal cabang ${branchId} dibersihkan.`);
       }
     }
 
@@ -1313,10 +1278,10 @@
 
       const waBox = document.getElementById('modalWaHistoryBox');
       if (!order.waHistory || order.waHistory.length === 0) {
-        waBox.innerHTML = `<div class="text-emerald-900/80">Klik <strong>Kirim Struk WA</strong> untuk mengirimkan bukti transaksi &amp; garansi layanan ke WhatsApp pelanggan.</div>`;
+        waBox.innerHTML = `<div class="text-emerald-900/80">Belum ada riwayat log WA pada nota ini. Klik <strong>Kirim Struk WA</strong> untuk membuka WhatsApp pelanggan.</div>`;
       } else {
         waBox.innerHTML = `
-          <div class="font-bold text-emerald-900">Riwayat Pengiriman WA (${order.waHistory.length}):</div>
+          <div class="font-bold text-emerald-900">Log Notifikasi WA Terakhir (${order.waHistory.length}):</div>
           ${order.waHistory.slice(0, 3).map((w) => `<div>• [${w.time}] ${w.stageTitle} (${w.mode})</div>`).join('')}
         `;
       }
@@ -1332,9 +1297,45 @@
       };
 
       document.getElementById('notaReceiptModal').classList.remove('hidden');
-
       if (autoPrint) {
         setTimeout(() => window.print(), 250);
+      }
+    }
+
+    function closeNotaModal() {
+      document.getElementById('notaReceiptModal').classList.add('hidden');
+    }
+
+    function renderCustomerSuggestions() {
+      const dl = document.getElementById('customerPhoneSuggestions');
+      if (!dl) return;
+      dl.innerHTML = Object.values(appState.customers)
+        .map((c) => `<option value="${c.phone}">${c.name} (${fmtKg(c.quotaKg || 0)})</option>`)
+        .join('');
+    }
+
+    function handleCustomerPhoneLookup() {
+      const rawPhone = (document.getElementById('posCustomerPhone').value || '').trim();
+      const key = normalizePhoneKey(rawPhone);
+      const badge = document.getElementById('memberLookupBadge');
+      const member = appState.customers[key];
+
+      if (member) {
+        document.getElementById('posCustomerName').value = member.name || '';
+        appState.quotaKg = Number(member.quotaKg) || 0;
+        appState.stampCount = Number(member.stampCount) || 0;
+        appState.stampAccumKg = Number(member.stampAccumKg) || 0;
+        renderLoyaltyWidgets();
+        recalcPosNote();
+        if (badge) {
+          badge.innerHTML = `
+            <span>Member Ditemukan: <strong>${member.name}</strong> (${member.tier || 'Silver Ritel'})</span>
+            <span>Kuota: <strong>${fmtKg(member.quotaKg || 0)}</strong> • Stamp: <strong>${member.stampCount || 0}/6</strong></span>
+          `;
+          badge.classList.remove('hidden');
+        }
+      } else if (badge) {
+        badge.classList.add('hidden');
       }
     }
 
@@ -1678,68 +1679,9 @@
       }
     }
 
-    function openNotaModal(code) {
-      const order = appState.orders.find((o) => o.code === code);
-      if (!order) return;
-      const lang = TRACKER_LANGUAGES[appState.trackerLang] || TRACKER_LANGUAGES.id_pro;
-      const stInfo = lang.stages[order.stage] || lang.stages[1];
-
-      document.getElementById('modalNotaTitle').textContent = `Nota ${order.code} — ${order.customer}`;
-      document.getElementById('printReceiptZone').innerHTML = `
-        <div class="text-center border-b border-dashed border-slate-300 pb-2.5 space-y-1">
-          <div class="font-extrabold text-navy-900 text-sm tracking-wide">FRESHLY LAUNDRY</div>
-          <div class="text-[10px] text-slate-500 italic">Fresh Every Wear. • 1 Mesin = 1 Pelanggan</div>
-          <div class="h-6 w-44 mx-auto barcode-bars rounded opacity-85 mt-1"></div>
-          <div class="font-mono text-[11px] font-bold text-navy-900">${order.code}</div>
-        </div>
-        <div class="space-y-1 text-[11px] pt-1">
-          <div class="flex justify-between"><span class="text-slate-500">Waktu Masuk:</span><strong>${order.time}</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Pelanggan:</span><strong>${order.customer} (${order.phone})</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Unit Mesin:</span><strong>Stack ${order.stack}</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Status Saat Ini:</span><strong class="text-brandBlue-700">${stInfo.header}</strong></div>
-        </div>
-        <div class="border-t border-b border-dashed border-slate-300 py-2 space-y-1 text-[11px]">
-          ${order.items.map((it) => `
-            <div class="flex justify-between">
-              <span>${it.name} (${it.qty} ${it.unit})</span>
-              <strong>${fmtRp(it.price * it.qty)}</strong>
-            </div>
-          `).join('')}
-          <div class="flex justify-between text-slate-600">
-            <span>Ongkir / Antar-Jemput</span>
-            <strong>${fmtRp(order.shippingFee || 0)}</strong>
-          </div>
-        </div>
-        <div class="flex justify-between items-center text-xs font-extrabold text-navy-900 pt-0.5">
-          <span>TOTAL (${order.payMethod} • ${order.paid ? 'LUNAS' : 'BELUM LUNAS'})</span>
-          <span>${fmtRp(order.total)}</span>
-        </div>
-      `;
-
-      const waBox = document.getElementById('modalWaHistoryBox');
-      if (!order.waHistory || order.waHistory.length === 0) {
-        waBox.innerHTML = `<div class="text-emerald-900/80">Belum ada riwayat log WA pada nota ini. Klik <strong>Kirim WA Tahap Ini</strong> untuk membuka WhatsApp pelanggan.</div>`;
-      } else {
-        waBox.innerHTML = `
-          <div class="font-bold text-emerald-900">Log Notifikasi WA Terakhir (${order.waHistory.length}):</div>
-          ${order.waHistory.slice(0, 3).map((w) => `<div>• [${w.time}] ${w.stageTitle} (${w.mode})</div>`).join('')}
-        `;
-      }
-
-      document.getElementById('modalSendWaNowBtn').onclick = () => {
-        dispatchStageWhatsApp(order, order.stage, false);
-        openNotaModal(order.code);
-      };
-
-      document.getElementById('notaReceiptModal').classList.remove('hidden');
-    }
-
-    function closeNotaModal() {
-      document.getElementById('notaReceiptModal').classList.add('hidden');
-    }
-
     function recalcPosNote() {
-      document.getElementById('activeInvoiceCodeDisplay').textContent = `FL-20261203-${appState.nextNoteSeq}`;
+      const branchNum = getActiveBranchId().replace('CBG-', '');
+      document.getElementById('activeInvoiceCodeDisplay').textContent = `FL-${branchNum}-20261203-${appState.nextNoteSeq}`;
       const container = document.getElementById('posCartItemsContainer');
       const useQuota = document.getElementById('chkUseQuota').checked;
 
@@ -1852,8 +1794,8 @@
       } else if (addrInput) {
         routeNote = addrInput;
       }
-
-      const code = `FL-20261203-${appState.nextNoteSeq++}`;
+      const branchNum = getActiveBranchId().replace('CBG-', '');
+      const code = `FL-${branchNum}-20261203-${appState.nextNoteSeq++}`;
       const now = new Date();
       const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
       const summaryText = appState.cart.map((c) => `${c.name} (${c.qty}${c.unit === 'pasang' ? ' psg' : ' ' + c.unit})`).join(', ');
@@ -2259,6 +2201,8 @@
     // =========================================================================
     function renderPosSettingsView() {
       const cfg = appState.posSettings;
+      const codeSel = document.getElementById('setOutletCode');
+      if (codeSel) codeSel.value = getActiveBranchId();
       document.getElementById('setOutletName').value = cfg.outletName;
       document.getElementById('setOutletPhone').value = cfg.outletPhone;
       document.getElementById('setOutletAddress').value = cfg.outletAddress;
@@ -2291,8 +2235,10 @@
     }
 
     function saveOutletAndShippingSettings() {
+      const branchId = getActiveBranchId();
       appState.posSettings = {
-        outletName: (document.getElementById('setOutletName').value || '').trim() || 'FRESHLY LAUNDRY',
+        outletId: branchId,
+        outletName: (document.getElementById('setOutletName').value || '').trim() || `FRESHLY LAUNDRY — ${branchId}`,
         outletPhone: (document.getElementById('setOutletPhone').value || '').trim() || '0812-8800-4411',
         outletAddress: (document.getElementById('setOutletAddress').value || '').trim() || 'Jl. Raya Outlet Freshly Laundry',
         receiptGuarantee: (document.getElementById('setReceiptGuarantee').value || '').trim() || appState.posSettings.receiptGuarantee,
@@ -2301,9 +2247,10 @@
         zone2Fee: Math.max(0, Number(document.getElementById('setZone2Fee').value) || 0),
         zone2FreeKg: Math.max(1, Number(document.getElementById('setZone2FreeKg').value) || 12)
       };
+      updateHeaderBranchBranding();
       saveAppState();
       recalcPosNote();
-      showBanner('Pengaturan profil outlet, struk, dan tarif ongkir berhasil disimpan.');
+      showBanner(`Pengaturan profil ${appState.posSettings.outletName} berhasil disimpan.`);
     }
 
     function saveServicePricesSettings() {
@@ -2835,7 +2782,9 @@
     }
 
     // Initialize Application
+    initBranchSelectors();
     loadAppState();
+    updateHeaderBranchBranding();
     renderCustomerSuggestions();
     renderLoyaltyWidgets();
     renderPosServiceCards();
